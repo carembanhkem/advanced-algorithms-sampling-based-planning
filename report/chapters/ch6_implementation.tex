@@ -1,0 +1,167 @@
+\chapter{Implementation}\label{ch:impl}
+
+\section{Overview and technology}
+The planners are written in Python~3 with NumPy, in the repository \texttt{topic1-sbp}. Every algorithmic component is our own:
+\begin{itemize}[nosep]
+\item the planners;
+\item the kd-tree;
+\item the collision checker;
+\item the informed sampler;
+\item the problem generators;
+\item the visibility-graph solver.
+\end{itemize}
+SciPy is used only for statistical tests, and Matplotlib only for figures.
+The baseline is RRT-Connect from OMPL~2.0.3 \cite{sucan2012ompl}, called through its Python bindings.
+All experiments run in one Docker image (Python~3.12, pinned package versions), which records its environment with every experiment.
+{\small\begin{verbatim}
+topic1-sbp/
+  sbp/core/        space.py, collision.py, tree.py
+  sbp/nn/          kdtree.py (static + dynamic kd-tree, brute-force reference)
+  sbp/sampling/    informed.py (direct and rejection informed sampling)
+  sbp/planners/    base.py, rrt.py (RRT, RRT-Connect), rrt_star.py (RRT*, Informed RRT*)
+  sbp/postprocess/ shortcut.py
+  sbp/envs/        problems.py (C0-C3 generators, JSON instances)
+  sbp/baselines/   ompl_runner.py, visibility_graph.py
+  experiments/     run.py (E1, E2, E4, E5ref), e3_informed_probability.py,
+                   e2_nn_microbench.py
+  analysis/        analyze.py (figures and LaTeX tables of this report)
+  tests/           50 pytest cases
+  docker/          Dockerfile, requirements.txt
+\end{verbatim}}
+
+\section{Configuration space and collision checking}\label{sec:impl-cc}
+The space is $[0,1]^d$. \textsc{Steer}$(x,y,\eta)$ returns $y$ if $\|y-x\|\le\eta$, and otherwise the point at distance $\eta$ from $x$ towards $y$.
+Obstacles are \emph{open} axis-aligned boxes, stored as arrays $\texttt{lo},\texttt{hi}\in\mathbb{R}^{m\times d}$.
+A configuration collides if and only if it lies strictly inside a box. Touching a face, edge or corner is allowed.
+This matches the visibility-graph optimum, whose paths touch box corners, so $c^*$ is attainable by our planners.
+
+\paragraph{Exact motion check.}
+A motion $a\to b$ is checked with the slab method, vectorised over all boxes.
+For each box and axis $i$, compute the parameter interval on which $a+t(b-a)$ lies strictly between $\texttt{lo}_i$ and $\texttt{hi}_i$. If $b_i=a_i$, this interval is $(-\infty,\infty)$ when $a_i$ is inside the slab and empty otherwise.
+The segment enters the open box if and only if $t_{\mathrm{enter}}=\max_it^{\mathrm{in}}_i<t_{\mathrm{exit}}=\min_it^{\mathrm{out}}_i$, $t_{\mathrm{enter}}<1$ and $t_{\mathrm{exit}}>0$.
+A tolerance of $10^{-12}$ on the overlap length ignores grazing contacts caused by round-off.
+The cost is $O(md)$ per motion.
+
+\paragraph{A subtle modelling issue.}
+Open boxes leave a zero-width gap where a box face lies on the domain boundary. A wall spanning $[0,1]$ in $x_2$ could then be crossed along $x_2=0$.
+Uniform sampling hits that gap with probability zero, but our exact visibility-graph solver found it during testing and returned an impossible optimum.
+The checker therefore pushes any face lying on the domain boundary outwards by the domain size, so walls really close.
+
+\paragraph{Discrete mode.}
+For ablation~(g), a motion is split into $\lceil\|b-a\|/\epsilon\rceil$ steps with $\epsilon=0.01$. The points are checked endpoint first, then breadth-first by bisection (van der Corput order).
+Counters record the number of state checks, the number of motion checks, and the time spent in checking.
+
+\section{Nearest-neighbour structure}
+\paragraph{Static kd-tree.}
+Each node splits at the median of the coordinate with the largest spread, using \texttt{argpartition}, which is $O(n)$ per level, so a build costs $O(n\log n)$.
+Points are stored in leaf order, and leaves hold up to 16 points that are searched with one vectorised distance computation.
+\textsc{Nearest} is a branch-and-bound search. Its stack holds the lower bound $\max(\mathrm{lb},\delta^2)$, where $\delta$ is the distance to the splitting plane.
+\textsc{Radius} and $k$-NN (with a bounded max-heap) use the same pruning rule.
+
+\paragraph{Dynamic kd-tree.}
+RRT trees grow one point at a time, so we use the \emph{logarithmic method} of Bentley and Saxe.
+Points sit in static trees of sizes $64\cdot2^k$ plus a buffer of fewer than 64 points searched by brute force.
+When the buffer fills it becomes a tree, and two trees of equal size are merged by a rebuild, like a binary counter.
+Each point is rebuilt $O(\log n)$ times, so insertion costs $O(\log^2 n)$ amortised.
+A query visits $O(\log n)$ trees, each in $O(\log n)$ expected time for fixed small $d$.
+After pruning we rebuild one balanced tree over the survivors with a bulk build.
+A brute-force structure with the same interface serves as the test reference and for ablation~(h).
+
+\section{Tree data structure}\label{sec:impl-tree}
+The tree stores:
+\begin{itemize}[nosep]
+\item point coordinates, inside the dynamic kd-tree;
+\item arrays \texttt{parent} and \texttt{cost}, which grow by doubling;
+\item a child list for each node.
+\end{itemize}
+\texttt{rewire}$(v,p,c)$ moves $v$ to the child list of $p$ and pushes $\Delta=c-g(v)$ to the whole subtree of $v$ with an iterative DFS. This restores invariant I3 \eqref{eq:inv} in $O(|\text{subtree}|)$ time.
+\texttt{prune}$(\text{keep})$ keeps the nodes reachable from the root through kept nodes (a BFS), then re-indexes the arrays and rebuilds the kd-tree.
+\texttt{check\_invariants} verifies three invariants:
+\begin{description}[nosep]
+\item[I1] the parent pointers form a tree: no cycles, and every node reaches the root;
+\item[I2] every edge is collision-free, when a checker is supplied;
+\item[I3] every cost satisfies \eqref{eq:inv}, to $10^{-7}$.
+\end{description}
+In debug mode the check runs after every iteration.
+
+\section{Planners}
+All planners share one interface: \texttt{Planner(problem, seed, time\_limit, \dots).solve()} returns a \texttt{Result}. The result holds:
+\begin{itemize}[nosep]
+\item success, cost, path and $t_{\mathrm{first}}$;
+\item the number of iterations and the number of nodes;
+\item the collision counters and collision time;
+\item an anytime log of $(t,\text{iteration},|V|,\cbest)$ rows, one per improvement.
+\end{itemize}
+Common defaults are a step $\eta=0.2\sqrt d$ (OMPL's default range, used by every planner including the OMPL baseline) and a goal bias of $0.05$.
+
+\begin{description}
+\item[RRT / RRT-Connect] follow \Cref{alg:rrt} and \Cref{sec:rrtconnect}. Like OMPL's versions, they stop at the first solution, because without rewiring further iterations cannot improve it.
+RRT connects to the goal when a new node is within $\eta$ of it and the segment is free.
+
+\item[RRT$^*$] follows \Cref{alg:rrtstar}.
+\begin{itemize}[nosep]
+\item The goal is a single state. Any node within $r_n$ of the goal with a free segment becomes a \emph{goal parent}.
+\item $\cbest=\min_{v}\big(g(v)+\|\xg-v\|\big)$ over goal parents. Costs only decrease, so the minimum is re-evaluated after every iteration.
+\item The radius is $r_n=\min\{\gamma(\log n/n)^{1/d},\eta\}$ with $\gamma=1.1\gamma^*$. The free volume in $\gamma^*$ is a Monte-Carlo estimate ($10^5$ samples) stored with each instance.
+\item Choose-parent sorts candidates by $g(v)+c(v,x_{\mathrm{new}})$ and stops at the first free one.
+\item Motion checks done during choose-parent are cached and reused by the rewire step, because a segment is symmetric.
+\item Rewiring cannot create a cycle: an ancestor $u$ of $x_{\mathrm{new}}$ has $g(u)<g(x_{\mathrm{new}})$, so the rewiring condition $g(x_{\mathrm{new}})+c<g(u)$ never holds for it.
+\end{itemize}
+
+\item[Informed RRT$^*$] is RRT$^*$ with two changes.
+\begin{itemize}[nosep]
+\item \textbf{Direct ellipsoid sampling} (\Cref{sec:informed}) is used once $\cbest<\infty$.
+\begin{itemize}[nosep]
+\item $C$ is computed once per problem by the SVD construction.
+\item Samples outside $[0,1]^d$ are rejected and redrawn.
+\item If $\leb(\Xf)\ge\leb(X)$, rejection sampling from the box is cheaper and is used instead.
+\end{itemize}
+\item \textbf{Pruning} removes every node with $\hat f(v)>\cbest$, together with its subtree, whenever $\cbest$ has improved by at least 5\% since the last prune. Pruning after every tiny improvement would rebuild the kd-tree too often; OMPL uses the same threshold.
+\end{itemize}
+Before the first solution, it behaves exactly like RRT$^*$.
+\end{description}
+\paragraph{Profiling hooks.}
+RRT$^*$ accumulates wall-clock time per phase: sampling, nearest, near, choose-parent, rewire, prune and bookkeeping.
+The collision checker measures its own time, which lets us report the share of time spent in collision checking (\Cref{sec:e2}).
+
+\section{Problem generators}
+All instances use $\xs=(0.1,0.5,\dots,0.5)$ and $\xg=(0.9,0.5,\dots,0.5)$, so $\cmin=0.8$, except in C3.
+\begin{description}[nosep]
+\item[C1 clutter:] boxes with side about $(0.325/40)^{1/d}\cdot U(0.6,1.4)$ are added until a probe estimate of the covered volume reaches 25\%. Boxes within 0.05 of the start or goal are rejected. If the straight start--goal segment is still free, one box is placed on it.
+\item[C2 narrow passage:] a wall $x_1\in[0.475,0.525]$ with one square hole of side $w$ in the remaining coordinates, built from $2(d-1)$ disjoint boxes. The hole centre is random but at least 0.2 from the start--goal line. We use $w=0.02,0.05,0.10$ for $d=2,3,4$, chosen in a pilot on tuning instances so that the problems are hard but solvable within the budget.
+\item[C3 bug trap:] a cage of half-size $a\sim U(0.12,0.18)$ and wall thickness 0.03 around $\xs=(0.3,0.5\pm0.05,\dots)$. Its only exit is a square mouth of side $0.8a$ in the face pointing \emph{away} from the goal.
+\end{description}
+Instances are generated from seeds and stored as JSON: 0--9 for tuning, 100--109 for reporting.
+
+\section{Exact 2D optimum}
+The visibility graph uses the start, the goal and every free box corner as nodes. It contains every pair joined by a free segment, as decided by the same exact checker.
+Dijkstra on this graph gives $c^*$ in $O(V^2m+V^2\log V)$ time.
+This is correct because shortest paths among polygonal obstacles bend only at obstacle vertices, and because our boxes are open.
+
+\section{Testing and reproducibility}\label{sec:tests}
+The test suite has 50 pytest cases. All of them pass both locally and in the Docker image.
+\begin{itemize}[nosep]
+\item \textbf{Collision:} the exact test agrees with $2\cdot10^{-4}$-resolution sampling on random segments in $d=2,3,4$. In a thin-wall case the coarse discretisation misses the wall and the exact test does not. Further cases cover boundary contact, out-of-bounds states and counters.
+\item \textbf{kd-tree:} nearest, radius and $k$-NN results equal brute force for $d=2,3,4,5,7$, with duplicates and incremental growth. The bulk build is also checked. The number of blocks stays at most logarithmic.
+\item \textbf{Informed sampler:}
+\begin{itemize}[nosep]
+\item $C$ is a rotation and maps $\mathbf e_1$ to the start--goal direction;
+\item every sample satisfies $\hat f\le\cbest$, and the sample mean is the centre;
+\item mapped back to the unit ball, $\|x\|^d$ passes a Kolmogorov--Smirnov test for $U(0,1)$, which confirms uniformity;
+\item the closed-form volume matches Monte Carlo to 2\%.
+\end{itemize}
+\item \textbf{Planners:}
+\begin{itemize}[nosep]
+\item all four planners return valid paths whose cost equals the path length and is at least $\cmin$;
+\item invariants I1--I3 hold during RRT$^*$ and after pruning;
+\item the logged cost is monotone;
+\item Informed RRT$^*$ reaches within 2\% of the visibility-graph optimum on a 2D instance in 3\,s;
+\item RRT$^*$ finds the straight line in empty 4D space;
+\item a hand-computed visibility-graph case is solved exactly;
+\item runs are bit-identical for the same seed;
+\item shortcutting never lengthens a path.
+\end{itemize}
+\item \textbf{Generators:} start and goal are free, and the straight start--goal segment is blocked in every class and dimension.
+\end{itemize}
+Each experiment directory stores \texttt{env.json}, which records the Python, NumPy and OMPL versions, the CPU model, the number of workers and the budgets.
+Instances are versioned JSON files, and every run's seed is derived from its instance and repetition number.

@@ -1,0 +1,39 @@
+\chapter{Introduction}\label{ch:intro}
+\slides{1--2}
+Motion planning asks for a continuous, collision-free motion that takes a robot from a start configuration to a goal.
+It is a core subroutine for robot arms in factories, drones, autonomous cars and surgical robots.
+For optimal planning we also want the motion to be good under a cost, usually path length.
+
+Exact algorithms do not scale. Even the plain feasibility question is PSPACE-hard \cite{reif1979complexity}.
+\emph{Sampling-based planners} avoid building the obstacle region. They probe the space with random samples and a collision-checking oracle.
+As a result they scale to the 6--7 degrees of freedom of real manipulators.
+The price is that their guarantees are probabilistic: \emph{probabilistic completeness} and \emph{asymptotic optimality}.
+
+\paragraph{Topic and objectives.}
+Topic~1 of the course project is \emph{informed and batch sampling-based planning}.
+Its minimum requirements are to:
+\begin{enumerate}[nosep]
+  \item implement RRT$^*$ and Informed RRT$^*$ (or BIT$^*$) for point robots in $\mathbb{R}^2$--$\mathbb{R}^4$;
+  \item compare them with RRT-Connect from OMPL \cite{sucan2012ompl} on at least three problem classes, with at least 50 runs per planner;
+  \item report success rate, time to first solution and cost--time curves.
+\end{enumerate}
+The analysis must:
+\begin{enumerate}[nosep]
+  \item prove that the informed set contains every improving state;
+  \item compute the probability that a uniform sample lands in it as a function of $d$;
+  \item give the per-iteration complexity;
+  \item discuss probabilistic completeness versus asymptotic optimality.
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}[nosep]
+  \item A self-contained theoretical development from PRM to BIT$^*$ (\Cref{ch:problem,ch:prm,ch:rrt}), with full proofs of the informed-set property and of the closed form for its measure (\Cref{ch:analysis}).
+  \item Our own Python implementation of RRT, RRT-Connect, RRT$^*$ and Informed RRT$^*$, together with the supporting kd-tree, exact segment--box collision checker and informed sampler (\Cref{ch:impl}).
+  \item A statistically sound benchmark against OMPL (\Cref{ch:exp}).
+  \item An extension towards current planners on a 7-DoF arm (\Cref{ch:ext}).
+\end{itemize}
+
+\paragraph{How to read this report.}
+The report follows the same order as our 60-slide deck and its transcript.
+A margin note such as ``Slides 14--17'' marks the slides that a section expands.
+The slides give the intuition. The report gives definitions, proofs and the implementation and experimental details.

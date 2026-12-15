@@ -1,0 +1,8 @@
+\chapter{Extensions and Future Work}\label{ch:ext}
+We did not attempt the optional extension. Running EIT$^*$/FCIT$^*$ on MotionBenchMaker 7-DoF problems \cite{chamzas2022mbm} was left out so that our effort went into the required part.
+Natural next steps are:
+\begin{itemize}[nosep]
+\item implementing BIT$^*$ (\Cref{sec:bitstar}) on the same kd-tree and collision checker;
+\item measuring the share of time spent in collision checking on a 7-DoF arm, which motivates VAMP \cite{thomason2024vamp} and FCIT$^*$ \cite{wilson2025fcit};
+\item replacing the Euclidean heuristic with an obstacle-aware one, as AIT$^*$/EIT$^*$ do \cite{strub2022ait}.
+\end{itemize}

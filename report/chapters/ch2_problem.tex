@@ -1,0 +1,75 @@
+\chapter{Problem Formulation and Complexity}\label{ch:problem}
+
+\section{The motion planning problem}\slides{3}
+Let $\Cs\subseteq\mathbb{R}^d$ be the configuration space and $\Cobs\subset\Cs$ the open set of configurations in collision.
+Let $\Cfree=\operatorname{cl}(\Cs\setminus\Cobs)$.
+A \emph{path} is a continuous map $\sigma:[0,1]\to\Cs$. It is \emph{collision-free} if $\sigma(\tau)\in\Cfree$ for all $\tau$.
+
+\begin{definition}[Feasible planning]
+Given $(\Cfree,\xs,X_{\mathrm{goal}})$, find a collision-free path with $\sigma(0)=\xs$ and $\sigma(1)\in X_{\mathrm{goal}}$, or report that none exists.
+\end{definition}
+\begin{definition}[Optimal planning]
+Given also a cost $c:\Sigma\to\mathbb{R}_{\ge0}$, find a feasible $\sigma^*$ with $c(\sigma^*)=\inf\{c(\sigma):\sigma\text{ feasible}\}=:c^*$.
+\end{definition}
+Throughout, $c$ is path length, $c(\sigma)=\int_0^1\|\dot\sigma(\tau)\|\,d\tau$.
+This cost is additive along a path and satisfies the triangle inequality. Both properties matter in \Cref{sec:informed-proof}.
+
+\section{Configuration space}\slides{4}
+A configuration fixes every degree of freedom of the robot: $(x,y)$ for a planar point, $(x,y,\theta)\in SE(2)$ for a planar rigid body, and $(q_1,\dots,q_7)$ for a 7-DoF arm.
+In $\Cs$ the robot is a point. Obstacles are ``grown'' by the robot's shape.
+For a translating robot $A$ and an obstacle $B$, $\Cobs$ is the Minkowski sum $B\oplus(-A)$ (\cref{fig:cspace}).
+Computing $\Cobs$ explicitly is easy only for such simple cases. For articulated robots its boundary is a complicated semi-algebraic set.
+Sampling-based planners never build it. They only query membership.
+\begin{figure}[H]\centering\includegraphics[width=.75\linewidth]{cspace.png}
+\caption{A disc robot in the workspace (left) is a point in C-space (right). The obstacle grows by the robot radius.}\label{fig:cspace}\end{figure}
+
+\section{Complexity of planning}\slides{5}
+\begin{theorem}[Reif 1979 \cite{reif1979complexity}]
+The generalised mover's problem (a polyhedral robot with many degrees of freedom among polyhedral obstacles) is PSPACE-hard.
+\end{theorem}
+\begin{theorem}[Canny and Reif 1987 \cite{canny1987lower}]
+Computing a shortest path for a point among polyhedral obstacles in $\mathbb{R}^3$ is NP-hard.
+\end{theorem}
+In the plane, shortest paths among polygons can be found in polynomial time with the \emph{visibility graph}: an optimal path bends only at obstacle vertices.
+We use this fact in \Cref{sec:gap} to compute ground-truth optima in 2D.
+
+Grid search is resolution-complete and, with A$^*$, resolution-optimal. But with $k$ cells per axis it has $k^d$ cells.
+For $k=100$ and $d=7$ that is $10^{14}$ cells, far beyond memory.
+\Cref{tab:grid} makes the explosion concrete.
+\begin{table}[H]\centering\caption{Cells of a grid with 100 cells per axis.}\label{tab:grid}
+\begin{tabular}{lccccccc}\toprule $d$&1&2&3&4&5&6&7\\\midrule cells&$10^2$&$10^4$&$10^6$&$10^8$&$10^{10}$&$10^{12}$&$10^{14}$\\\bottomrule\end{tabular}\end{table}
+
+\section{Three escape routes}\slides{6}
+There are three practical ways out:
+\begin{enumerate}[nosep]
+\item \emph{Reduce the dimension}, e.g.\ ignore orientation for a round robot.
+\item \emph{Restrict the search} to a subset of configurations, at the risk of missing narrow passages.
+\item \emph{Relax the guarantees}.
+\end{enumerate}
+Sampling-based planners take the third route.
+
+\section{The sampling-based idea}\slides{7}
+A sampling-based planner uses four primitives:
+\begin{itemize}[nosep]
+\item \textsc{Sample}: draw $x\in\Cs$;
+\item \textsc{Nearest}/\textsc{Near}: nearest-neighbour queries over the stored states;
+\item \textsc{Steer}$(x,y)$: a local motion from $x$ towards $y$;
+\item \textsc{CollisionFree}$(x)$ and \textsc{MotionFree}$(x,y)$: the oracle.
+\end{itemize}
+Their costs drive the complexity analysis in \Cref{ch:analysis}. In practice collision checking usually dominates (\Cref{sec:profiling}).
+
+\section{Guarantees}\label{sec:guarantees}\slides{8}
+Let $\mathrm{ALG}$ be a planner and $Y_n$ its best cost after $n$ samples. Set $Y_n=\infty$ when it has no solution.
+\begin{definition}[Probabilistic completeness]
+If a robustly feasible solution exists (one with positive clearance), then $\lim_{n\to\infty}\Pr[Y_n<\infty]=1$.
+\end{definition}
+\begin{definition}[Asymptotic optimality \cite{karaman2011sampling}]
+If a robustly optimal solution with cost $c^*$ exists, then $\Pr\left[\limsup_{n\to\infty}Y_n=c^*\right]=1$.
+\end{definition}
+Asymptotic optimality implies probabilistic completeness. Neither says anything about the \emph{rate}, which is what informed planners improve (\Cref{sec:slow}).
+\begin{table}[H]\centering\caption{Guarantee vocabulary (Slide 8).}
+\begin{tabularx}{\linewidth}{lXl}\toprule Property & Meaning & Example\\\midrule
+Complete & correct answer in finite time & visibility graph \\
+Resolution complete & complete at a given discretisation & A$^*$ on a grid\\
+Probabilistically complete & $\Pr[\text{success}]\to1$ & PRM, RRT, RRT-Connect\\
+Asymptotically optimal & $Y_n\to c^*$ a.s. & PRM$^*$, RRT$^*$, Informed RRT$^*$, BIT$^*$\\\bottomrule\end{tabularx}\end{table}

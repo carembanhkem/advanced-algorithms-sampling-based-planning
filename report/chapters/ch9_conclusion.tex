@@ -1,0 +1,24 @@
+\chapter{Conclusion and Limitations}\label{ch:concl}
+Sampling-based planning answers a PSPACE-hard question with probabilistic guarantees that scale with dimension.
+\begin{itemize}[nosep]
+\item PRM and PRM$^*$ amortise a roadmap over many queries.
+\item RRT and RRT-Connect find first solutions quickly.
+\item RRT$^*$ adds asymptotic optimality through rewiring.
+\item Informed RRT$^*$ and BIT$^*$ focus samples on the provably relevant prolate hyperspheroid.
+\end{itemize}
+The probability of sampling that set uniformly decays faster than exponentially in $d$. Informed sampling therefore matters more as $d$ grows.
+
+\paragraph{Limitations.}
+\begin{itemize}[nosep]
+\item Our benchmark uses a point robot among boxes in up to four dimensions.
+\item Python constant factors differ from OMPL's C++.
+\item The Euclidean heuristic ignores obstacles, which is the gap that AIT$^*$/EIT$^*$ close.
+\end{itemize}
+\paragraph{Empirical conclusions.}
+\begin{itemize}[nosep]
+\item On 2\,250 runs over three problem classes in $\mathbb{R}^2$--$\mathbb{R}^4$, RRT-Connect is the most reliable planner for a \emph{first} solution. It solves every narrow-passage instance where the asymptotically optimal planners solve 80--86\%. Our RRT-Connect matches OMPL's in 8 of 9 cells.
+\item Asymptotically optimal planners keep improving while the others stop. Informed RRT$^*$ beats RRT$^*$ in all nine cells, and its advantage grows with dimension: in 4D clutter the median cost is $1.002\,c^*$ against $1.198\,c^*$.
+\item The informed-set probability follows the closed form exactly; at $\cbest=1.05\,\cmin$ and $d\ge7$, a million uniform samples contain none.
+\item The radius condition is not a proof artefact: $\gamma=0.5\gamma^*$ stops converging in 4D.
+\item In Python, constant factors matter: brute-force neighbours beat our kd-tree below about $10^4$ points, while the kd-tree is $50$--$90\times$ faster at $10^6$.
+\end{itemize}

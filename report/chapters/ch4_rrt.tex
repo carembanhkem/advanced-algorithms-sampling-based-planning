@@ -1,0 +1,192 @@
+\chapter{Rapidly-exploring Random Trees}\label{ch:rrt}
+
+\section{Single- vs.\ multi-query planning}\slides{31--32}
+When there is one start, one goal and possibly a changing world, building a full roadmap is wasted effort.
+LaValle's Rapidly-exploring Random Tree (RRT) \cite{lavalle1998rrt} grows a tree rooted at $\xs$ and explores only until it reaches the goal.
+It also needs no two-point boundary-value solver: it only extends \emph{towards} samples.
+This makes it suitable for kinodynamic problems.
+
+\section{Trees instead of graphs}\slides{33}
+A tree $T=(V,E)$ stores one parent pointer per vertex.
+The path to any vertex is recovered by following parents to the root, in $O(\text{depth})$ time, so no graph search is needed.
+Our implementation stores $V$ as an $n\times d$ array and parents as an integer array (\Cref{sec:impl-tree}).
+
+\section{The RRT algorithm}\slides{34--35}
+\begin{algorithm}[H]\caption{RRT}\label{alg:rrt}
+\KwIn{$\xs$, $X_{\mathrm{goal}}$, step $\eta$, goal bias $p_g$, budget $K$}
+$T\gets(\{\xs\},\emptyset)$\;
+\For{$k=1$ \KwTo $K$}{
+ $x_{\mathrm{rand}}\gets\xg$ with probability $p_g$, else $\textsc{Sample}()$\;
+ $x_{\mathrm{near}}\gets\textsc{Nearest}(T,x_{\mathrm{rand}})$\;
+ $x_{\mathrm{new}}\gets\textsc{Steer}(x_{\mathrm{near}},x_{\mathrm{rand}},\eta)$ \tcp*{$x_{\mathrm{near}}+\min(1,\tfrac{\eta}{\|\cdot\|})(x_{\mathrm{rand}}-x_{\mathrm{near}})$}
+ \If{$\textsc{MotionFree}(x_{\mathrm{near}},x_{\mathrm{new}})$}{
+  add $x_{\mathrm{new}}$ with parent $x_{\mathrm{near}}$\;
+  \lIf{$x_{\mathrm{new}}\in X_{\mathrm{goal}}$}{\Return path to $x_{\mathrm{new}}$}}}
+\Return failure\;
+\end{algorithm}
+The random sample $x_{\mathrm{rand}}$ is never stored. It only gives a direction.
+\begin{figure}[H]\centering\begin{subfigure}{.48\linewidth}\includegraphics[width=\linewidth]{rrt_step.png}\caption{One iteration}\end{subfigure}\hfill
+\begin{subfigure}{.42\linewidth}\includegraphics[width=\linewidth]{rrt_tree.png}\caption{A full tree and its path}\end{subfigure}\caption{RRT.}\end{figure}
+
+\section{Step size and goal bias}\slides{36--37}
+The step $\eta$ trades exploration against validity.
+\begin{itemize}[nosep]
+\item A large $\eta$ produces long extensions that often collide, which wastes samples in clutter.
+\item A small $\eta$ needs $\Omega(L/\eta)$ iterations just to cover a path of length $L$.
+\end{itemize}
+Goal bias $p_g$ substitutes $\xg$ for the sample. It pulls the tree towards the goal at the cost of some exploration.
+Typical values are $p_g\in[0.05,0.2]$: larger in open maps, smaller in cluttered ones and in bug traps, where greedy pull is harmful.
+
+\section{Voronoi bias}\slides{38}
+$x_{\mathrm{near}}=v$ exactly when $x_{\mathrm{rand}}$ falls in the Voronoi cell $\mathrm{Vor}(v)$ of $v$ among the tree vertices.
+Hence $\Pr[\text{extend }v]=\leb(\mathrm{Vor}(v)\cap\Cs)/\leb(\Cs)$.
+Frontier vertices own large unbounded cells, while interior vertices own small ones (\cref{fig:voronoi}). The tree is therefore pulled into unexplored space.
+This is the ``rapidly exploring'' property.
+\begin{figure}[H]\centering\includegraphics[width=.45\linewidth]{voronoi_bias.png}\caption{Voronoi cells of tree vertices; darker means larger.}\label{fig:voronoi}\end{figure}
+
+\section{Parameters}\slides{39}
+\begin{table}[H]\centering\begin{tabular}{lll}\toprule Parameter&Role&Our default\\\midrule
+$K$ / time budget&termination&$2$, $5$, $10$\,s wall-clock\\ $\eta$&max extension&$0.2\sqrt d$ (20\% of the diagonal of $[0,1]^d$, OMPL's default range)\\
+$p_g$&goal bias&$0.05$\\ metric + NN&nearest&Euclidean, own kd-tree\\ local planner&validity&segment, exact slab test\\\bottomrule\end{tabular}\end{table}
+
+\section{Guarantees of RRT}\slides{40}
+RRT is probabilistically complete. For holonomic systems the failure probability decays exponentially in the number of iterations \cite{lavalle2006planning}.
+It is \emph{not} asymptotically optimal.
+\begin{theorem}[Karaman and Frazzoli \cite{karaman2011sampling}]
+Assume the set of optimal paths has measure zero. Then the cost of the best RRT path converges almost surely to a random variable $Y_\infty$ with $\Pr[Y_\infty>c^*]=1$.
+\end{theorem}
+Intuitively, edges are never revised, so the early zig-zag structure of the tree is permanent.
+
+\section{RRT-Connect}\label{sec:rrtconnect}\slides{41--43}
+RRT-Connect \cite{kuffner2000rrtconnect} grows $T_a$ from $\xs$ and $T_b$ from $\xg$.
+\textsc{Extend}$(T,q)$ makes one RRT step towards $q$ and returns one of three states:
+\begin{itemize}[nosep]
+\item \textsc{Reached}: $x_{\mathrm{new}}=q$;
+\item \textsc{Advanced}: a step of length $\eta$ was added;
+\item \textsc{Trapped}: the motion collides and nothing is added.
+\end{itemize}
+\textsc{Connect}$(T,q)$ repeats \textsc{Extend} while the result is \textsc{Advanced}.
+
+\begin{algorithm}[H]\caption{RRT-Connect}
+$T_a\gets\{\xs\}$; $T_b\gets\{\xg\}$\;
+\For{$k=1$ \KwTo $K$}{ $q\gets\textsc{Sample}()$\;
+ \If{$\textsc{Extend}(T_a,q)\ne\textsc{Trapped}$}{
+  \If{$\textsc{Connect}(T_b,x_{\mathrm{new}})=\textsc{Reached}$}{
+   \Return $\textsc{Path}(T_a)\cdot\textsc{Path}(T_b)^{-1}$\;}}
+ $\textsc{Swap}(T_a,T_b)$\;}
+\end{algorithm}
+The greedy \textsc{Connect} is what makes RRT-Connect so fast at finding a \emph{first} solution. It is the reference baseline in our experiments.
+It needs no goal bias, because the goal tree provides the pull.
+Its guarantees match RRT: probabilistically complete, not asymptotically optimal.
+
+\section{Path shortcutting}\label{sec:shortcut}\slides{44}
+Given waypoints $q_0,\dots,q_m$, greedy shortcutting keeps a pointer $i$ and searches for the farthest $j>i$ with $\textsc{MotionFree}(q_i,q_j)$. It keeps $q_j$ and continues from $j$.
+This costs $O(m^2)$ motion checks in the worst case and never increases length, by the triangle inequality.
+It gives large practical gains (\cref{fig:shortcut}) but no optimality guarantee: the result stays in the homotopy class of the input and bends only at existing waypoints.
+\begin{figure}[H]\centering\includegraphics[width=.7\linewidth]{shortcut.png}\caption{Greedy shortcutting: 41 waypoints become 7.}\label{fig:shortcut}\end{figure}
+
+\section{RRT$^*$}\label{sec:rrtstar}\slides{45--49}
+RRT$^*$ \cite{karaman2011sampling} stores a cost-to-come $g(v)$ with $g(\xs)=0$, and keeps the invariant
+\begin{equation}\label{eq:inv} g(v)=g(\mathrm{parent}(v))+c(\mathrm{parent}(v),v)\quad\forall v\ne\xs. \end{equation}
+After computing $x_{\mathrm{new}}$ exactly as RRT does, it collects $X_{\mathrm{near}}=\{v\in V:\|v-x_{\mathrm{new}}\|\le r_n\}$ and performs two steps (\cref{fig:rewire}).
+\begin{description}[nosep]
+\item[Choose parent:] connect $x_{\mathrm{new}}$ to $\arg\min_{v\in X_{\mathrm{near}}}\{g(v)+c(v,x_{\mathrm{new}})\}$ among the collision-free candidates.
+\item[Rewire:] for every $v\in X_{\mathrm{near}}$, if $g(x_{\mathrm{new}})+c(x_{\mathrm{new}},v)<g(v)$ and the motion is free, set $\mathrm{parent}(v)\gets x_{\mathrm{new}}$. Then propagate the cost decrease to $v$'s subtree so that \eqref{eq:inv} holds again.
+\end{description}
+\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{rrt_star_rewire.png}\caption{Choose-parent (left) and rewire (right).}\label{fig:rewire}\end{figure}
+
+\begin{algorithm}[H]\caption{RRT$^*$ (one iteration, after \textsc{Steer})}\label{alg:rrtstar}
+\lIf{\textbf{not} $\textsc{MotionFree}(x_{\mathrm{near}},x_{\mathrm{new}})$}{\Return}
+$X_{\mathrm{near}}\gets\textsc{Near}(T,x_{\mathrm{new}},r_n)$\;
+$(x_{\min},c_{\min})\gets(x_{\mathrm{near}},\,g(x_{\mathrm{near}})+c(x_{\mathrm{near}},x_{\mathrm{new}}))$\;
+\ForEach{$v\in X_{\mathrm{near}}$ \text{sorted by} $g(v)+c(v,x_{\mathrm{new}})$}{
+ \If{$g(v)+c(v,x_{\mathrm{new}})<c_{\min}$ \textbf{and} $\textsc{MotionFree}(v,x_{\mathrm{new}})$}{$(x_{\min},c_{\min})\gets(v,g(v)+c(v,x_{\mathrm{new}}))$; \textbf{break}}}
+add $x_{\mathrm{new}}$, parent $x_{\min}$, $g(x_{\mathrm{new}})\gets c_{\min}$\;
+\ForEach{$v\in X_{\mathrm{near}}$}{
+ \If{$g(x_{\mathrm{new}})+c(x_{\mathrm{new}},v)<g(v)$ \textbf{and} $\textsc{MotionFree}(x_{\mathrm{new}},v)$}{
+  $\mathrm{parent}(v)\gets x_{\mathrm{new}}$; $\textsc{PropagateCost}(v)$\;}}
+\end{algorithm}
+Sorting the candidates and stopping at the first free one is a standard optimisation: it avoids collision-checking parents that cannot win.
+
+\paragraph{Radius.}
+\[ r_n=\min\Big\{\gamma_{\mathrm{RRT}^*}\Big(\frac{\log n}{n}\Big)^{1/d},\ \eta\Big\},\qquad \gamma_{\mathrm{RRT}^*}>\Big(2\big(1+\tfrac1d\big)\Big)^{1/d}\Big(\frac{\leb(\Cfree)}{\zeta_d}\Big)^{1/d}. \]
+This is the constant of the IJRR journal version \cite{karaman2011sampling}. Solovey et al.\ \cite{solovey2020critical} later corrected the proof and showed that a slightly larger constant suffices.
+We estimate $\leb(\Cfree)$ by Monte Carlo and use $\gamma=1.1\times$ the bound by default. Ablation~E4 varies this factor (\Cref{sec:ablation}).
+
+\paragraph{Guarantees and complexity.}
+RRT$^*$ is probabilistically complete and asymptotically optimal \cite{karaman2011sampling}.
+With $\Theta(\log n)$ expected near-neighbours, each iteration costs $O(\log n)$ for the kd-tree query plus $O(\log n)$ motion checks. Subtree propagation is amortised small in practice.
+The details are in \Cref{sec:complexity}.
+
+\section{RRT vs.\ RRT$^*$}\slides{50}
+\Cref{fig:rrtvs} shows both planners on the same map and seed after 2000 iterations. RRT reaches cost $1.473$ and RRT$^*$ reaches $1.067$.
+The RRT$^*$ tree consists of nearly straight rays from the root, because every vertex is connected through its locally cheapest route.
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{rrt_vs_rrtstar.png}\caption{RRT (left) and RRT$^*$ (right), same samples.}\label{fig:rrtvs}\end{figure}
+
+\section{Why asymptotic optimality is slow}\label{sec:slow}\slides{51}
+Asymptotic optimality is a statement about the limit and says nothing about the rate.
+Once a solution of cost $\cbest$ exists, a sample can only help if a path through it could cost less than $\cbest$.
+For uniform sampling, the fraction of such samples shrinks as $\cbest\to c^*$ and decays exponentially with $d$ (\Cref{sec:pd}).
+Most of RRT$^*$'s effort after the first solution is therefore wasted.
+
+\section{Informed RRT$^*$}\label{sec:informed}\slides{52--56}
+Gammell, Srinivasa and Barfoot \cite{gammell2014informed,gammell2018informed} restrict sampling, after a first solution, to the states that could improve it.
+
+\paragraph{Heuristic and informed set.}
+For path length the admissible heuristic is
+\[ \hat f(x)=\|x-\xs\|+\|\xg-x\| \le f(x):=\text{cost of the best path through }x. \]
+The \emph{informed set} is
+\[ \Xf=\{x\in\Cs:\hat f(x)\le\cbest\}. \]
+By definition this is a prolate hyperspheroid (a $d$-dimensional ellipsoid of revolution) with foci $\xs,\xg$, transverse diameter $\cbest$ and conjugate diameters $\sqrt{\cbest^2-\cmin^2}$, where $\cmin=\|\xg-\xs\|$ (\cref{fig:ellipse}).
+\Cref{sec:informed-proof} proves that it contains every improving state.
+\begin{figure}[H]\centering\includegraphics[width=.6\linewidth]{informed_ellipse.png}\caption{The informed set shrinks as $\cbest$ decreases.}\label{fig:ellipse}\end{figure}
+
+\paragraph{Direct sampling.}
+Rejection sampling from the bounding box accepts with probability $\leb(\Xf)/\leb(\Cs)$, which falls exponentially in $d$ (\Cref{sec:pd}), so Informed RRT$^*$ samples $\Xf$ directly:
+\begin{enumerate}[nosep]
+\item $x_{\mathrm{ball}}=U^{1/d}\,z/\|z\|$ with $z\sim\mathcal{N}(0,I_d)$ and $U\sim U(0,1)$, which is uniform in the unit ball;
+\item $L=\operatorname{diag}\big(\tfrac{\cbest}{2},\tfrac{\sqrt{\cbest^2-\cmin^2}}{2},\dots,\tfrac{\sqrt{\cbest^2-\cmin^2}}{2}\big)$;
+\item $C=U\operatorname{diag}(1,\dots,1,\det U\det V)V^\top$, where $U\Sigma V^\top=\mathrm{svd}(a_1\mathbf{1}_1^\top)$, $a_1=(\xg-\xs)/\cmin$ and $\mathbf 1_1$ is the first unit vector, so that $C$ is the rotation taking $\mathbf 1_1$ to $a_1$;
+\item $x=C\,L\,x_{\mathrm{ball}}+\tfrac{\xs+\xg}{2}$.
+\end{enumerate}
+A linear map sends a uniform distribution to a uniform distribution, since its Jacobian is constant. The output is therefore uniform on $\Xf$.
+$C$ is computed once per problem, and each sample costs $O(d^2)$.
+If $\Xf$ extends beyond the planning domain $X$, samples outside $X$ are rejected. Any such rejection rate is bounded by $1-\leb(\Xf\cap X)/\leb(\Xf)$.
+
+\paragraph{Pruning.}
+Whenever $\cbest$ decreases, we remove every vertex $v$ with $\hat f(v)>\cbest$, together with its subtree.
+By \Cref{thm:informed} the removed vertices can never lie on an improving path.
+A removed descendant $x$ may itself satisfy $\hat f(x)\le\cbest$. Losing it is safe, because sampling stays uniform and dense on $\Xf$, which preserves asymptotic optimality \cite{gammell2018informed}.
+Pruning keeps $|V|$, and with it the cost of nearest-neighbour queries, small.
+
+\begin{algorithm}[H]\caption{Informed RRT$^*$ (changes relative to \Cref{alg:rrtstar})}
+\eIf{$\cbest<\infty$}{$x_{\mathrm{rand}}\gets\textsc{SampleInformed}(\xs,\xg,\cbest)$}{$x_{\mathrm{rand}}\gets\textsc{Sample}()$}
+\ldots\ RRT$^*$ extend, choose parent, rewire \ldots\;
+\If{a goal-reaching vertex improves $\cbest$}{update $\cbest$; $\textsc{Prune}(T,\cbest)$}
+\end{algorithm}
+Until the first solution Informed RRT$^*$ is identical to RRT$^*$. It keeps the same guarantees and converges much faster in practice.
+
+\section{BIT$^*$}\label{sec:bitstar}\slides{57}
+Batch Informed Trees \cite{gammell2015bit} unify sampling-based planning and graph search.
+\begin{itemize}[nosep]
+\item Samples arrive in \emph{batches} of $m$. Together with the tree they define an implicit random geometric graph (RGG) with radius $r_q$, where $q$ is the number of states.
+\item Edges are processed in order of $g_T(v)+\hat c(v,x)+\hat h(x)$, an estimate of the best solution through the edge, from a queue, like A$^*$ on the RGG.
+\item Collision checking is \emph{lazy}: an edge is checked only when popped, and only if it can still improve $\cbest$.
+\item When the queue cannot improve the solution, a new batch is drawn from $\Xf$ and the graph is pruned.
+\end{itemize}
+BIT$^*$ is anytime, probabilistically complete and asymptotically optimal. With a single batch of $m\to\infty$ samples it behaves like A$^*$ on PRM$^*$'s graph.
+
+\section{State of the art}\slides{58}
+\begin{itemize}[nosep]
+\item \textbf{AIT$^*$ / EIT$^*$} \cite{strub2022ait}: a cheap reverse search on the current RGG computes an accurate, problem-specific heuristic that accounts for obstacles, unlike the Euclidean $\hat h$. EIT$^*$ adds an \emph{effort} heuristic that also estimates the cost of collision checking.
+\item \textbf{VAMP} \cite{thomason2024vamp}: SIMD-vectorised forward kinematics and collision checking make motion validation several hundred times faster, so planning on 7-DoF arms takes microseconds to milliseconds.
+\item \textbf{FCIT$^*$} \cite{wilson2025fcit}: with checking this cheap, the radius limit of the RGG is unnecessary. FCIT$^*$ searches a \emph{fully connected} informed graph and needs no nearest-neighbour structure.
+\end{itemize}
+
+\section{Comparison}\slides{59}
+\begin{table}[H]\centering\caption{Planner summary (time with a kd-tree, $d$ fixed).}\label{tab:allplanners}
+\begin{tabular}{lllc}\toprule Planner&Queries&Guarantee&Time for $n$ samples\\\midrule
+PRM&multi&PC&$O(n\log n)$\\ PRM$^*$&multi&PC, AO&$O(n\log n)$\\ RRT&single&PC&$O(n\log n)$\\
+RRT-Connect&single&PC&$O(n\log n)$\\ RRT$^*$&single&PC, AO&$O(n\log n)$\\
+Informed RRT$^*$&single&PC, AO, focused&$O(n\log n)$\\ BIT$^*$&single&PC, AO, ordered, anytime&$O(n\log n)$ per batch\\\bottomrule\end{tabular}\end{table}
+All planners share the same asymptotic time. The practical differences come from constants: the fraction of useful samples, and the number of collision checks per sample. Our experiments measure exactly these.
