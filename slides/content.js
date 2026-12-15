@@ -357,7 +357,7 @@ module.exports = [
     title: "PRM: summary",
     left: { h: "Strengths", items: ["Reusable roadmap — many queries", "Simple, easy to parallelise", "Probabilistically complete; PRM* asymptotically optimal"] },
     right: { h: "Weaknesses", items: ["Builds the whole roadmap even for one query", "Narrow passages need biased sampling", "Needs a steering function between any two states"] },
-    notes: "To summarise PRM: the roadmap is reusable, which is ideal for many queries in the same environment, and the algorithm is simple and parallel. But for a single query we waste effort building a whole roadmap, and narrow passages remain a problem. This motivates tree-based planners.",
+    notes: "To summarise PRM: the roadmap is reusable, which is ideal for many queries in the same environment, and the algorithm is simple and parallel. But for a single query we waste effort building a whole roadmap, and narrow passages remain a problem. This motivates tree-based planners. Phi Hong will now take over with the RRT family.",
   },
 
   // ───────────────────────── PART C — RRT
@@ -365,7 +365,7 @@ module.exports = [
     kind: "section", part: "RRT", num: "02",
     title: "Rapidly-exploring Random Trees",
     subtitle: "Grow a tree from the start until it reaches the goal",
-    notes: "Now we move to the second family: Rapidly-exploring Random Trees.",
+    notes: "Thank you, Nhat Tan. Now we move to the second family: Rapidly-exploring Random Trees.",
   },
   {
     kind: "compare", part: "RRT",
@@ -708,7 +708,7 @@ module.exports = [
     ],
     img: F("exp_e1_cost_time.png"),
     caption: "Median cost / c* over time, 50 runs per curve",
-    notes: "Finally, how this became our project. We implemented RRT, RRT-Connect, RRT star and Informed RRT star in two to four dimensions, with our own kd-tree and an exact collision checker, and used OMPL's RRT-Connect as the baseline. PRM stays as background knowledge. We ran three problem classes, three dimensions and five planners with fifty runs each, two thousand two hundred and fifty runs in total. The picture matches the theory. For the first solution, RRT-Connect is the most reliable: in the four-dimensional narrow passage OMPL solves every run, while RRT star solves eighty percent. For quality it is the opposite. The flat curves are RRT and RRT-Connect, which stop at their first path, thirty to two hundred percent above the optimum. RRT star keeps improving, and Informed RRT star improves fastest, beating RRT star in all nine settings. In four-dimensional clutter it ends within a fifth of a percent of the best known cost, while RRT star is still twenty percent above. And when we halve the radius constant below the theoretical bound, RRT star stops converging in four dimensions.",
+    notes: "Finally, how this became our project. We implemented RRT, RRT-Connect, RRT star and Informed RRT star in two to four dimensions, with our own kd-tree and an exact collision checker, and used OMPL's RRT-Connect as the baseline. PRM stays as background knowledge. We ran three problem classes, three dimensions and five planners with fifty runs each, two thousand two hundred and fifty runs in total. Let me first show it running on one bug-trap problem. (DEMO) In two seconds, RRT and RRT-Connect stop at long paths, while RRT star and Informed RRT star come within two percent of the optimum. Across all runs, the picture matches the theory. For the first solution, RRT-Connect is the most reliable: in the four-dimensional narrow passage OMPL solves every run, while RRT star solves eighty percent. For quality it is the opposite. The flat curves are RRT and RRT-Connect, which stop at their first path, thirty to two hundred percent above the optimum. RRT star keeps improving, and Informed RRT star improves fastest, beating RRT star in all nine settings. In four-dimensional clutter it ends within a fifth of a percent of the best known cost, while RRT star is still twenty percent above. And when we halve the radius constant below the theoretical bound, RRT star stops converging in four dimensions.",
   },
   {
     kind: "refs", part: "Project",

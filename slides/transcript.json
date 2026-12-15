@@ -3,360 +3,660 @@
   "n": 1,
   "title": "Sampling-Based Motion Planning",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Hello everyone, we are Nhat Tan and Phi Hong. In this presentation we explain sampling-based motion planning, the topic of our course project. We start from the basic question of how a robot finds a collision-free path, build up Probabilistic Roadmaps, then Rapidly-exploring Random Trees, and finish with the informed and batch planners that our project implements and evaluates."
+  "notes": "Hello everyone, we are Nhat Tan and Phi Hong. In this presentation we explain sampling-based motion planning, the topic of our course project. We start from the basic question of how a robot finds a collision-free path, build up Probabilistic Roadmaps, then Rapidly-exploring Random Trees, and finish with the informed and batch planners that our project implements and evaluates.",
+  "who": "Tan",
+  "start": 0,
+  "dur": 24,
+  "clicks": 0,
+  "script": "Hello everyone, we are Nhat Tan and Phi Hong. In this presentation we explain sampling-based motion planning, the topic of our course project. We start from the basic question of how a robot finds a collision-free path, build up Probabilistic Roadmaps, then Rapidly-exploring Random Trees, and finish with the informed and batch planners that our project implements and evaluates."
  },
  {
   "n": 2,
   "title": "Roadmap of this talk",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The talk has four parts. First the foundations: what the planning problem is and what guarantees we can hope for. Second, Probabilistic Roadmaps, which build a graph once and answer many queries. Third, the RRT family, which grows trees for a single query. Finally, informed and batch planners, and how our project evaluates them."
+  "notes": "The talk has four parts. First the foundations: what the planning problem is and what guarantees we can hope for. Second, Probabilistic Roadmaps, which build a graph once and answer many queries. Third, the RRT family, which grows trees for a single query. Finally, informed and batch planners, and how our project evaluates them.",
+  "who": "Tan",
+  "start": 24,
+  "dur": 22,
+  "clicks": 3,
+  "script": "The talk has four parts.\n\n(CLICK) First the foundations: what the planning problem is and what guarantees we can hope for.\n\n(CLICK) Second, Probabilistic Roadmaps, which build a graph once and answer many queries. Third, the RRT family, which grows trees for a single query.\n\n(CLICK) Finally, informed and batch planners, and how our project evaluates them."
  },
  {
   "n": 3,
   "title": "The motion planning problem",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The motion planning problem is simple to state. We have a robot, some obstacles, a start configuration and a goal region. We want a continuous path that never collides. In optimal planning we also want the path with minimum cost, which in our project is the path length. The same question appears for mobile robots, drones and robot arms."
+  "notes": "The motion planning problem is simple to state. We have a robot, some obstacles, a start configuration and a goal region. We want a continuous path that never collides. In optimal planning we also want the path with minimum cost, which in our project is the path length. The same question appears for mobile robots, drones and robot arms.",
+  "who": "Tan",
+  "start": 46,
+  "dur": 24,
+  "clicks": 3,
+  "script": "The motion planning problem is simple to state.\n\n(CLICK) We have a robot, some obstacles, a start configuration and a goal region.\n\n(CLICK) We want a continuous path that never collides. In optimal planning we also want the path with minimum cost, which in our project is the path length.\n\n(CLICK) The same question appears for mobile robots, drones and robot arms."
  },
  {
   "n": 4,
   "title": "Configuration space",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "We plan in configuration space. A configuration lists every degree of freedom of the robot, for example x, y and heading, or all joint angles of an arm. The obstacle region holds every configuration in collision, and free space is the rest. In this space the robot is just a point and obstacles grow by the robot's shape, so planning becomes finding a curve inside free space."
+  "notes": "We plan in configuration space. A configuration lists every degree of freedom of the robot, for example x, y and heading, or all joint angles of an arm. The obstacle region holds every configuration in collision, and free space is the rest. In this space the robot is just a point and obstacles grow by the robot's shape, so planning becomes finding a curve inside free space.",
+  "who": "Tan",
+  "start": 70,
+  "dur": 27,
+  "clicks": 3,
+  "script": "We plan in configuration space.\n\n(CLICK) A configuration lists every degree of freedom of the robot, for example x, y and heading, or all joint angles of an arm.\n\n(CLICK) The obstacle region holds every configuration in collision, and free space is the rest.\n\n(CLICK) In this space the robot is just a point and obstacles grow by the robot's shape, so planning becomes finding a curve inside free space."
  },
  {
   "n": 5,
   "title": "Why complete planning does not scale",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Why not just discretise and run A star? Because the number of cells grows exponentially with dimension. With one hundred cells per axis, two dimensions give ten thousand cells, but seven dimensions give ten to the fourteen. This is not just bad luck: general motion planning is PSPACE-hard, and even shortest paths among three-dimensional polyhedra are NP-hard."
+  "notes": "Why not just discretise and run A star? Because the number of cells grows exponentially with dimension. With one hundred cells per axis, two dimensions give ten thousand cells, but seven dimensions give ten to the fourteen. This is not just bad luck: general motion planning is PSPACE-hard, and even shortest paths among three-dimensional polyhedra are NP-hard.",
+  "who": "Tan",
+  "start": 97,
+  "dur": 23,
+  "clicks": 3,
+  "script": "Why not just discretise and run A star?\n\n(CLICK) Because the number of cells grows exponentially with dimension.\n\n(CLICK) With one hundred cells per axis, two dimensions give ten thousand cells, but seven dimensions give ten to the fourteen.\n\n(CLICK) This is not just bad luck: general motion planning is PSPACE-hard, and even shortest paths among three-dimensional polyhedra are NP-hard."
  },
  {
   "n": 6,
   "title": "Three ways to make planning tractable",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "There are three classic escapes. We can reduce the dimension, for example ignoring orientation for a round robot. We can restrict the search to a few configurations, at the risk of missing narrow passages. Or we can relax the guarantees: accept completeness and optimality only in probability. Sampling-based planners take this third route, and keep searching the whole space."
+  "notes": "There are three classic escapes. We can reduce the dimension, for example ignoring orientation for a round robot. We can restrict the search to a few configurations, at the risk of missing narrow passages. Or we can relax the guarantees: accept completeness and optimality only in probability. Sampling-based planners take this third route, and keep searching the whole space.",
+  "who": "Tan",
+  "start": 120,
+  "dur": 24,
+  "clicks": 2,
+  "script": "There are three classic escapes. We can reduce the dimension, for example ignoring orientation for a round robot.\n\n(CLICK) We can restrict the search to a few configurations, at the risk of missing narrow passages.\n\n(CLICK) Or we can relax the guarantees: accept completeness and optimality only in probability. Sampling-based planners take this third route, and keep searching the whole space."
  },
  {
   "n": 7,
   "title": "The sampling-based idea",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The key idea is to never compute the obstacle region explicitly. A collision checker answers one question: is this configuration, or this short motion, free? We draw random configurations, keep the free ones and connect nearby ones. Everything we build later is made of four operations: sampling, nearest-neighbour search, steering and collision checking."
+  "notes": "The key idea is to never compute the obstacle region explicitly. A collision checker answers one question: is this configuration, or this short motion, free? We draw random configurations, keep the free ones and connect nearby ones. Everything we build later is made of four operations: sampling, nearest-neighbour search, steering and collision checking.",
+  "who": "Tan",
+  "start": 144,
+  "dur": 21,
+  "clicks": 3,
+  "script": "The key idea is to never compute the obstacle region explicitly.\n\n(CLICK) A collision checker answers one question: is this configuration, or this short motion, free?\n\n(CLICK) We draw random configurations, keep the free ones and connect nearby ones.\n\n(CLICK) Everything we build later is made of four operations: sampling, nearest-neighbour search, steering and collision checking."
  },
  {
   "n": 8,
   "title": "Guarantees vocabulary",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "We will use four guarantees. A complete planner always answers correctly in finite time. A resolution-complete planner does so at a given grid resolution. A probabilistically complete planner finds a path with probability approaching one as samples grow. An asymptotically optimal planner's best cost converges to the optimum with probability one."
+  "notes": "We will use four guarantees. A complete planner always answers correctly in finite time. A resolution-complete planner does so at a given grid resolution. A probabilistically complete planner finds a path with probability approaching one as samples grow. An asymptotically optimal planner's best cost converges to the optimum with probability one.",
+  "who": "Tan",
+  "start": 165,
+  "dur": 20,
+  "clicks": 0,
+  "script": "We will use four guarantees. A complete planner always answers correctly in finite time. A resolution-complete planner does so at a given grid resolution. A probabilistically complete planner finds a path with probability approaching one as samples grow. An asymptotically optimal planner's best cost converges to the optimum with probability one."
  },
  {
   "n": 9,
   "title": "Probabilistic Roadmaps",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Let us start with the first sampling-based planner: the Probabilistic Roadmap, or PRM."
+  "notes": "Let us start with the first sampling-based planner: the Probabilistic Roadmap, or PRM.",
+  "who": "Tan",
+  "start": 185,
+  "dur": 5,
+  "clicks": 0,
+  "script": "Let us start with the first sampling-based planner: the Probabilistic Roadmap, or PRM."
  },
  {
   "n": 10,
   "title": "PRM at a glance",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "PRM was introduced by Kavraki and colleagues in 1996. We scatter random free configurations, connect configurations that are close, and obtain a graph that captures the free space. When someone asks for a path, we attach the start and goal to this graph and run a graph search. Because the roadmap is reused, PRM is a multi-query planner."
+  "notes": "PRM was introduced by Kavraki and colleagues in 1996. We scatter random free configurations, connect configurations that are close, and obtain a graph that captures the free space. When someone asks for a path, we attach the start and goal to this graph and run a graph search. Because the roadmap is reused, PRM is a multi-query planner.",
+  "who": "Tan",
+  "start": 190,
+  "dur": 23,
+  "clicks": 3,
+  "script": "PRM was introduced by Kavraki and colleagues in 1996.\n\n(CLICK) We scatter random free configurations, connect configurations that are close, and obtain a graph that captures the free space.\n\n(CLICK) When someone asks for a path, we attach the start and goal to this graph and run a graph search.\n\n(CLICK) Because the roadmap is reused, PRM is a multi-query planner."
  },
  {
   "n": 11,
   "title": "Three phases",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "PRM has three phases. In the learning phase we build the roadmap. The optional expansion phase adds samples around difficult regions, such as narrow passages, to connect separate parts of the graph. In the query phase we connect the start and goal and run A star or Dijkstra."
+  "notes": "PRM has three phases. In the learning phase we build the roadmap. The optional expansion phase adds samples around difficult regions, such as narrow passages, to connect separate parts of the graph. In the query phase we connect the start and goal and run A star or Dijkstra.",
+  "who": "Tan",
+  "start": 213,
+  "dur": 19,
+  "clicks": 2,
+  "script": "PRM has three phases.\n\n(CLICK) In the learning phase we build the roadmap. The optional expansion phase adds samples around difficult regions, such as narrow passages, to connect separate parts of the graph.\n\n(CLICK) In the query phase we connect the start and goal and run A star or Dijkstra."
  },
  {
   "n": 12,
   "title": "Learning phase",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Here is the learning phase. First we draw samples and keep only collision-free ones until we have N vertices. Then for each vertex we look at its neighbours and ask the local planner whether the connecting motion is free. Each free connection becomes an edge. Each line hides a design choice, which the next slides discuss."
+  "notes": "Here is the learning phase. First we draw samples and keep only collision-free ones until we have N vertices. Then for each vertex we look at its neighbours and ask the local planner whether the connecting motion is free. Each free connection becomes an edge. Each line hides a design choice, which the next slides discuss.",
+  "who": "Tan",
+  "start": 232,
+  "dur": 22,
+  "clicks": 2,
+  "script": "Here is the learning phase. First we draw samples and keep only collision-free ones until we have N vertices.\n\n(CLICK) Then for each vertex we look at its neighbours and ask the local planner whether the connecting motion is free.\n\n(CLICK) Each free connection becomes an edge. Each line hides a design choice, which the next slides discuss."
  },
  {
   "n": 13,
   "title": "What the roadmap stores",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "A detail that matters for memory: the roadmap stores vertices and edges as pairs, not the actual motions. When we need the motion we call the local planner again. This only works if the local planner is deterministic, so that the same pair always gives the same, already-validated motion."
+  "notes": "A detail that matters for memory: the roadmap stores vertices and edges as pairs, not the actual motions. When we need the motion we call the local planner again. This only works if the local planner is deterministic, so that the same pair always gives the same, already-validated motion.",
+  "who": "Tan",
+  "start": 254,
+  "dur": 20,
+  "clicks": 1,
+  "script": "A detail that matters for memory: the roadmap stores vertices and edges as pairs, not the actual motions. When we need the motion we call the local planner again.\n\n(CLICK) This only works if the local planner is deterministic, so that the same pair always gives the same, already-validated motion."
  },
  {
   "n": 14,
   "title": "Sampling I: uniform is not always uniform",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Random sampling sounds trivial, but it is not. For positions, sampling each coordinate uniformly is fine. For orientations it is not: choosing latitude and longitude uniformly puts too many points at the poles, as on the left. The correct method, on the right, samples the sine of latitude uniformly. For full 3D rotations we sample uniform quaternions."
+  "notes": "Random sampling sounds trivial, but it is not. For positions, sampling each coordinate uniformly is fine. For orientations it is not: choosing latitude and longitude uniformly puts too many points at the poles, as on the left. The correct method, on the right, samples the sine of latitude uniformly. For full 3D rotations we sample uniform quaternions.",
+  "who": "Tan",
+  "start": 274,
+  "dur": 23,
+  "clicks": 3,
+  "script": "Random sampling sounds trivial, but it is not.\n\n(CLICK) For positions, sampling each coordinate uniformly is fine.\n\n(CLICK) For orientations it is not: choosing latitude and longitude uniformly puts too many points at the poles, as on the left. The correct method, on the right, samples the sine of latitude uniformly.\n\n(CLICK) For full 3D rotations we sample uniform quaternions."
  },
  {
   "n": 15,
   "title": "Sampling II: the narrow-passage problem",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The most famous weakness of uniform sampling is the narrow passage. The chance of a sample landing somewhere is proportional to the volume of that region, so a thin passage is almost never hit. The roadmap splits into components, shown in different colours, and the query fails even though a path exists."
+  "notes": "The most famous weakness of uniform sampling is the narrow passage. The chance of a sample landing somewhere is proportional to the volume of that region, so a thin passage is almost never hit. The roadmap splits into components, shown in different colours, and the query fails even though a path exists.",
+  "who": "Tan",
+  "start": 297,
+  "dur": 21,
+  "clicks": 2,
+  "script": "The most famous weakness of uniform sampling is the narrow passage.\n\n(CLICK) The chance of a sample landing somewhere is proportional to the volume of that region, so a thin passage is almost never hit.\n\n(CLICK) The roadmap splits into components, shown in different colours, and the query fails even though a path exists."
  },
  {
   "n": 16,
   "title": "Sampling III: biased samplers",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Biased samplers fix this. The Gaussian sampler keeps samples near obstacle boundaries. The bridge test is smarter: it picks two colliding points and keeps their midpoint if it is free, which happens mostly inside narrow passages. We should still mix in some uniform samples, otherwise we can lose probabilistic completeness."
+  "notes": "Biased samplers fix this. The Gaussian sampler keeps samples near obstacle boundaries. The bridge test is smarter: it picks two colliding points and keeps their midpoint if it is free, which happens mostly inside narrow passages. We should still mix in some uniform samples, otherwise we can lose probabilistic completeness.",
+  "who": "Tan",
+  "start": 318,
+  "dur": 20,
+  "clicks": 3,
+  "script": "Biased samplers fix this.\n\n(CLICK) The Gaussian sampler keeps samples near obstacle boundaries.\n\n(CLICK) The bridge test is smarter: it picks two colliding points and keeps their midpoint if it is free, which happens mostly inside narrow passages.\n\n(CLICK) We should still mix in some uniform samples, otherwise we can lose probabilistic completeness."
  },
  {
   "n": 17,
   "title": "Sampling IV: quasi-random and grid sampling",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Even uniform random points are not evenly spread: they form clumps and holes by chance. Quasi-random sequences such as Halton and Sobol fill the space evenly, which lowers dispersion. Grid jittering, one random sample per cell, also balances coverage, but like any grid it does not scale to high dimension."
+  "notes": "Even uniform random points are not evenly spread: they form clumps and holes by chance. Quasi-random sequences such as Halton and Sobol fill the space evenly, which lowers dispersion. Grid jittering, one random sample per cell, also balances coverage, but like any grid it does not scale to high dimension.",
+  "who": "Tan",
+  "start": 338,
+  "dur": 20,
+  "clicks": 2,
+  "script": "Even uniform random points are not evenly spread: they form clumps and holes by chance.\n\n(CLICK) Quasi-random sequences such as Halton and Sobol fill the space evenly, which lowers dispersion.\n\n(CLICK) Grid jittering, one random sample per cell, also balances coverage, but like any grid it does not scale to high dimension."
  },
  {
   "n": 18,
   "title": "The local planner",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The local planner proposes the motion between two configurations. For a holonomic robot this is a straight line; for a car-like robot it is a curve. We prefer deterministic local planners so we store only edge pairs, and fast ones, because they are called for every candidate edge. The final path can be smoothed afterwards."
+  "notes": "The local planner proposes the motion between two configurations. For a holonomic robot this is a straight line; for a car-like robot it is a curve. We prefer deterministic local planners so we store only edge pairs, and fast ones, because they are called for every candidate edge. The final path can be smoothed afterwards.",
+  "who": "Tan",
+  "start": 358,
+  "dur": 22,
+  "clicks": 1,
+  "script": "The local planner proposes the motion between two configurations. For a holonomic robot this is a straight line; for a car-like robot it is a curve.\n\n(CLICK) We prefer deterministic local planners so we store only edge pairs, and fast ones, because they are called for every candidate edge. The final path can be smoothed afterwards."
  },
  {
   "n": 19,
   "title": "Checking an edge for collisions",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "To validate an edge we discretise the motion and check each point. If the step is too large we may jump over a thin wall, as here: every checked point is free, yet the segment crosses the obstacle. If it is too small, collision checking dominates runtime. Bisection order finds collisions earlier. For box obstacles we can even test segments exactly."
+  "notes": "To validate an edge we discretise the motion and check each point. If the step is too large we may jump over a thin wall, as here: every checked point is free, yet the segment crosses the obstacle. If it is too small, collision checking dominates runtime. Bisection order finds collisions earlier. For box obstacles we can even test segments exactly.",
+  "who": "Tan",
+  "start": 380,
+  "dur": 24,
+  "clicks": 3,
+  "script": "To validate an edge we discretise the motion and check each point.\n\n(CLICK) If the step is too large we may jump over a thin wall, as here: every checked point is free, yet the segment crosses the obstacle.\n\n(CLICK) If it is too small, collision checking dominates runtime. Bisection order finds collisions earlier.\n\n(CLICK) For box obstacles we can even test segments exactly."
  },
  {
   "n": 20,
   "title": "What does 'close' mean? Distance metrics",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Neighbours depend on a distance metric. In R^d we use the Euclidean distance, which is what our project needs. With orientation we add a weighted angle term, handling wrap-around. The most faithful measure is the area swept by the robot, or the time to move, but it is expensive to compute."
+  "notes": "Neighbours depend on a distance metric. In R^d we use the Euclidean distance, which is what our project needs. With orientation we add a weighted angle term, handling wrap-around. The most faithful measure is the area swept by the robot, or the time to move, but it is expensive to compute.",
+  "who": "Tan",
+  "start": 404,
+  "dur": 20,
+  "clicks": 2,
+  "script": "Neighbours depend on a distance metric.\n\n(CLICK) In R^d we use the Euclidean distance, which is what our project needs. With orientation we add a weighted angle term, handling wrap-around.\n\n(CLICK) The most faithful measure is the area swept by the robot, or the time to move, but it is expensive to compute."
  },
  {
   "n": 21,
   "title": "Nearest neighbours: brute force vs kd-tree",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Finding neighbours naively means comparing with every vertex, which costs order n squared for the whole roadmap. A kd-tree splits the points at the median, alternating coordinates. A query goes down to the leaf containing the point and backtracks only where the search ball crosses a splitting plane. Grid cells and spatial hashing are alternatives."
+  "notes": "Finding neighbours naively means comparing with every vertex, which costs order n squared for the whole roadmap. A kd-tree splits the points at the median, alternating coordinates. A query goes down to the leaf containing the point and backtracks only where the search ball crosses a splitting plane. Grid cells and spatial hashing are alternatives.",
+  "who": "Tan",
+  "start": 424,
+  "dur": 22,
+  "clicks": 3,
+  "script": "Finding neighbours naively means comparing with every vertex, which costs order n squared for the whole roadmap.\n\n(CLICK) A kd-tree splits the points at the median, alternating coordinates.\n\n(CLICK) A query goes down to the leaf containing the point and backtracks only where the search ball crosses a splitting plane.\n\n(CLICK) Grid cells and spatial hashing are alternatives."
  },
  {
   "n": 22,
   "title": "kd-tree cost and the curse of dimensionality",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Building a balanced kd-tree costs n log n. Nearest-neighbour queries take logarithmic time on average in low dimension, plus the number of reported points for k-nearest or radius queries. In high dimension the pruning stops working and queries approach linear time, so large planners switch to approximate nearest neighbours."
+  "notes": "Building a balanced kd-tree costs n log n. Nearest-neighbour queries take logarithmic time on average in low dimension, plus the number of reported points for k-nearest or radius queries. In high dimension the pruning stops working and queries approach linear time, so large planners switch to approximate nearest neighbours.",
+  "who": "Tan",
+  "start": 446,
+  "dur": 20,
+  "clicks": 0,
+  "script": "Building a balanced kd-tree costs n log n. Nearest-neighbour queries take logarithmic time on average in low dimension, plus the number of reported points for k-nearest or radius queries. In high dimension the pruning stops working and queries approach linear time, so large planners switch to approximate nearest neighbours."
  },
  {
   "n": 23,
   "title": "Expansion phase",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "The expansion phase targets difficult regions. Each node gets a weight: high if it has few neighbours, if it is far from other components, or if the local planner often failed from it. We pick nodes with probability proportional to weight and perform a random bounce walk, adding new nodes that can bridge separate components."
+  "notes": "The expansion phase targets difficult regions. Each node gets a weight: high if it has few neighbours, if it is far from other components, or if the local planner often failed from it. We pick nodes with probability proportional to weight and perform a random bounce walk, adding new nodes that can bridge separate components.",
+  "who": "Tan",
+  "start": 466,
+  "dur": 22,
+  "clicks": 2,
+  "script": "The expansion phase targets difficult regions.\n\n(CLICK) Each node gets a weight: high if it has few neighbours, if it is far from other components, or if the local planner often failed from it.\n\n(CLICK) We pick nodes with probability proportional to weight and perform a random bounce walk, adding new nodes that can bridge separate components."
  },
  {
   "n": 24,
   "title": "Query phase",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "In the query phase we connect the start and goal to several nearby roadmap vertices with the local planner, then run A star with the Euclidean heuristic, which is admissible and consistent. The result is the shortest path in the graph, which is not necessarily the shortest path in configuration space."
+  "notes": "In the query phase we connect the start and goal to several nearby roadmap vertices with the local planner, then run A star with the Euclidean heuristic, which is admissible and consistent. The result is the shortest path in the graph, which is not necessarily the shortest path in configuration space.",
+  "who": "Tan",
+  "start": 488,
+  "dur": 20,
+  "clicks": 1,
+  "script": "In the query phase we connect the start and goal to several nearby roadmap vertices with the local planner, then run A star with the Euclidean heuristic, which is admissible and consistent.\n\n(CLICK) The result is the shortest path in the graph, which is not necessarily the shortest path in configuration space."
  },
  {
   "n": 25,
   "title": "When the query fails",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "If the query fails, the roadmap is probably too sparse. We do not restart: we keep adding samples to the existing graph. Learning and querying can even run in parallel. Lazy PRM goes further, postponing edge collision checks until an edge appears on a candidate shortest path, which saves most of the checking cost."
+  "notes": "If the query fails, the roadmap is probably too sparse. We do not restart: we keep adding samples to the existing graph. Learning and querying can even run in parallel. Lazy PRM goes further, postponing edge collision checks until an edge appears on a candidate shortest path, which saves most of the checking cost.",
+  "who": "Tan",
+  "start": 508,
+  "dur": 22,
+  "clicks": 2,
+  "script": "If the query fails, the roadmap is probably too sparse.\n\n(CLICK) We do not restart: we keep adding samples to the existing graph. Learning and querying can even run in parallel.\n\n(CLICK) Lazy PRM goes further, postponing edge collision checks until an edge appears on a candidate shortest path, which saves most of the checking cost."
  },
  {
   "n": 26,
   "title": "Why PRM is probabilistically complete",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "Why does PRM eventually succeed? Take a solution path with some clearance. Cover it with small balls. If every ball contains a sample, consecutive samples can be connected. Each ball is missed with probability decaying exponentially in n, so failure goes to zero. Note the clearance to the power d: narrow passages in high dimension remain hard."
+  "notes": "Why does PRM eventually succeed? Take a solution path with some clearance. Cover it with small balls. If every ball contains a sample, consecutive samples can be connected. Each ball is missed with probability decaying exponentially in n, so failure goes to zero. Note the clearance to the power d: narrow passages in high dimension remain hard.",
+  "who": "Tan",
+  "start": 530,
+  "dur": 23,
+  "clicks": 3,
+  "script": "Why does PRM eventually succeed? Take a solution path with some clearance.\n\n(CLICK) Cover it with small balls.\n\n(CLICK) If every ball contains a sample, consecutive samples can be connected.\n\n(CLICK) Each ball is missed with probability decaying exponentially in n, so failure goes to zero. Note the clearance to the power d: narrow passages in high dimension remain hard."
  },
  {
   "n": 27,
   "title": "PRM is not asymptotically optimal",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "More samples do not make PRM optimal. The original PRM only connects vertices in different components, so it builds a forest and keeps the first route it finds. With a fixed number of neighbours, connections become too local. A fixed radius is optimal but connects to a growing number of neighbours, which is quadratic. The answer is a radius that shrinks slowly."
+  "notes": "More samples do not make PRM optimal. The original PRM only connects vertices in different components, so it builds a forest and keeps the first route it finds. With a fixed number of neighbours, connections become too local. A fixed radius is optimal but connects to a growing number of neighbours, which is quadratic. The answer is a radius that shrinks slowly.",
+  "who": "Tan",
+  "start": 553,
+  "dur": 25,
+  "clicks": 1,
+  "script": "More samples do not make PRM optimal. The original PRM only connects vertices in different components, so it builds a forest and keeps the first route it finds.\n\n(CLICK) With a fixed number of neighbours, connections become too local. A fixed radius is optimal but connects to a growing number of neighbours, which is quadratic. The answer is a radius that shrinks slowly."
  },
  {
   "n": 28,
   "title": "PRM*: a shrinking connection radius",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "PRM star connects each vertex to all vertices within a radius that shrinks like log n over n to the power one over d. The constant gamma depends on the free-space volume and the unit-ball volume. This radius keeps about log n neighbours, the threshold from random geometric graph theory that guarantees connectivity, so PRM star is asymptotically optimal at n log n cost."
+  "notes": "PRM star connects each vertex to all vertices within a radius that shrinks like log n over n to the power one over d. The constant gamma depends on the free-space volume and the unit-ball volume. This radius keeps about log n neighbours, the threshold from random geometric graph theory that guarantees connectivity, so PRM star is asymptotically optimal at n log n cost.",
+  "who": "Tan",
+  "start": 578,
+  "dur": 26,
+  "clicks": 2,
+  "script": "PRM star connects each vertex to all vertices within a radius that shrinks like log n over n to the power one over d.\n\n(CLICK) The constant gamma depends on the free-space volume and the unit-ball volume.\n\n(CLICK) This radius keeps about log n neighbours, the threshold from random geometric graph theory that guarantees connectivity, so PRM star is asymptotically optimal at n log n cost."
  },
  {
   "n": 29,
   "title": "PRM family: complexity",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "This table summarises the PRM family. All variants with logarithmic or constant neighbourhoods build in n log n time with a kd-tree. Only the fixed radius and PRM star are asymptotically optimal, and PRM star is the one that achieves it without quadratic cost."
+  "notes": "This table summarises the PRM family. All variants with logarithmic or constant neighbourhoods build in n log n time with a kd-tree. Only the fixed radius and PRM star are asymptotically optimal, and PRM star is the one that achieves it without quadratic cost.",
+  "who": "Tan",
+  "start": 604,
+  "dur": 18,
+  "clicks": 0,
+  "script": "This table summarises the PRM family. All variants with logarithmic or constant neighbourhoods build in n log n time with a kd-tree. Only the fixed radius and PRM star are asymptotically optimal, and PRM star is the one that achieves it without quadratic cost."
  },
  {
   "n": 30,
   "title": "PRM: summary",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "To summarise PRM: the roadmap is reusable, which is ideal for many queries in the same environment, and the algorithm is simple and parallel. But for a single query we waste effort building a whole roadmap, and narrow passages remain a problem. This motivates tree-based planners."
+  "notes": "To summarise PRM: the roadmap is reusable, which is ideal for many queries in the same environment, and the algorithm is simple and parallel. But for a single query we waste effort building a whole roadmap, and narrow passages remain a problem. This motivates tree-based planners. Phi Hong will now take over with the RRT family.",
+  "who": "Tan",
+  "start": 622,
+  "dur": 22,
+  "clicks": 1,
+  "script": "To summarise PRM: the roadmap is reusable, which is ideal for many queries in the same environment, and the algorithm is simple and parallel. But for a single query we waste effort building a whole roadmap, and narrow passages remain a problem.\n\n(CLICK) This motivates tree-based planners. Phi Hong will now take over with the RRT family."
  },
  {
   "n": 31,
   "title": "Rapidly-exploring Random Trees",
   "speaker": "Hoang Phi Hong",
-  "notes": "Now we move to the second family: Rapidly-exploring Random Trees."
+  "notes": "Thank you, Nhat Tan. Now we move to the second family: Rapidly-exploring Random Trees.",
+  "who": "Hong",
+  "start": 644,
+  "dur": 6,
+  "clicks": 0,
+  "script": "Thank you, Nhat Tan. Now we move to the second family: Rapidly-exploring Random Trees."
  },
  {
   "n": 32,
   "title": "Single-query vs multi-query",
   "speaker": "Hoang Phi Hong",
-  "notes": "Before 1998, single queries were often answered with potential fields or bug algorithms, while roadmaps served repeated queries. LaValle's RRT changed this: it answers one query quickly by growing a tree from the start, exploring only what it needs, without building a full roadmap."
+  "notes": "Before 1998, single queries were often answered with potential fields or bug algorithms, while roadmaps served repeated queries. LaValle's RRT changed this: it answers one query quickly by growing a tree from the start, exploring only what it needs, without building a full roadmap.",
+  "who": "Hong",
+  "start": 650,
+  "dur": 18,
+  "clicks": 1,
+  "script": "Before 1998, single queries were often answered with potential fields or bug algorithms, while roadmaps served repeated queries.\n\n(CLICK) LaValle's RRT changed this: it answers one query quickly by growing a tree from the start, exploring only what it needs, without building a full roadmap."
  },
  {
   "n": 33,
   "title": "Trees instead of graphs",
   "speaker": "Hoang Phi Hong",
-  "notes": "A tree is simpler than a graph: each node has exactly one parent, and the root is the start. Once a branch reaches the goal, we just follow parent pointers back to the root and reverse the list. No graph search is needed."
+  "notes": "A tree is simpler than a graph: each node has exactly one parent, and the root is the start. Once a branch reaches the goal, we just follow parent pointers back to the root and reverse the list. No graph search is needed.",
+  "who": "Hong",
+  "start": 668,
+  "dur": 17,
+  "clicks": 2,
+  "script": "A tree is simpler than a graph: each node has exactly one parent, and the root is the start.\n\n(CLICK) Once a branch reaches the goal, we just follow parent pointers back to the root and reverse the list.\n\n(CLICK) No graph search is needed."
  },
  {
   "n": 34,
   "title": "RRT step by step",
   "speaker": "Hoang Phi Hong",
-  "notes": "One RRT iteration has four steps. Sample a random configuration. Find the nearest node in the tree. Steer from that node toward the sample, but only for a maximum step eta; the point reached is q new. If the motion is collision-free, add q new with q near as its parent. The random sample itself is thrown away."
+  "notes": "One RRT iteration has four steps. Sample a random configuration. Find the nearest node in the tree. Steer from that node toward the sample, but only for a maximum step eta; the point reached is q new. If the motion is collision-free, add q new with q near as its parent. The random sample itself is thrown away.",
+  "who": "Hong",
+  "start": 685,
+  "dur": 23,
+  "clicks": 3,
+  "script": "One RRT iteration has four steps. Sample a random configuration.\n\n(CLICK) Find the nearest node in the tree.\n\n(CLICK) Steer from that node toward the sample, but only for a maximum step eta; the point reached is q new.\n\n(CLICK) If the motion is collision-free, add q new with q near as its parent. The random sample itself is thrown away."
  },
  {
   "n": 35,
   "title": "RRT pseudocode",
   "speaker": "Hoang Phi Hong",
-  "notes": "Here is the complete algorithm. Notice the inputs: the configuration space, obstacles, a maximum number of iterations K, the step eta and the goal bias. The output is the path and the tree. Visualising the tree is the best way to understand why a run failed."
+  "notes": "Here is the complete algorithm. Notice the inputs: the configuration space, obstacles, a maximum number of iterations K, the step eta and the goal bias. The output is the path and the tree. Visualising the tree is the best way to understand why a run failed.",
+  "who": "Hong",
+  "start": 708,
+  "dur": 18,
+  "clicks": 2,
+  "script": "Here is the complete algorithm.\n\n(CLICK) Notice the inputs: the configuration space, obstacles, a maximum number of iterations K, the step eta and the goal bias. The output is the path and the tree.\n\n(CLICK) Visualising the tree is the best way to understand why a run failed."
  },
  {
   "n": 36,
   "title": "Trick 1: the step size η",
   "speaker": "Hoang Phi Hong",
-  "notes": "The first trick is the step size eta. If it is too large, long motions keep hitting obstacles in cluttered maps and samples are wasted. If it is too small, the tree needs very many iterations and we lose the speed advantage. Eta should match the scale of the environment."
+  "notes": "The first trick is the step size eta. If it is too large, long motions keep hitting obstacles in cluttered maps and samples are wasted. If it is too small, the tree needs very many iterations and we lose the speed advantage. Eta should match the scale of the environment.",
+  "who": "Hong",
+  "start": 726,
+  "dur": 20,
+  "clicks": 1,
+  "script": "The first trick is the step size eta. If it is too large, long motions keep hitting obstacles in cluttered maps and samples are wasted.\n\n(CLICK) If it is too small, the tree needs very many iterations and we lose the speed advantage. Eta should match the scale of the environment."
  },
  {
   "n": 37,
   "title": "Trick 2: goal bias",
   "speaker": "Hoang Phi Hong",
-  "notes": "The second trick is goal bias. Hitting the goal region by pure chance is rare, so with a small probability we use the goal itself as the sample. The tree is then pulled toward the goal while still exploring. In open environments a larger bias works well; in cluttered ones keep it small."
+  "notes": "The second trick is goal bias. Hitting the goal region by pure chance is rare, so with a small probability we use the goal itself as the sample. The tree is then pulled toward the goal while still exploring. In open environments a larger bias works well; in cluttered ones keep it small.",
+  "who": "Hong",
+  "start": 746,
+  "dur": 21,
+  "clicks": 2,
+  "script": "The second trick is goal bias.\n\n(CLICK) Hitting the goal region by pure chance is rare, so with a small probability we use the goal itself as the sample. The tree is then pulled toward the goal while still exploring.\n\n(CLICK) In open environments a larger bias works well; in cluttered ones keep it small."
  },
  {
   "n": 38,
   "title": "Why RRT explores rapidly: Voronoi bias",
   "speaker": "Hoang Phi Hong",
-  "notes": "Why is RRT rapidly exploring? A node is extended exactly when the random sample falls in its Voronoi cell. Frontier nodes have huge cells, shown dark here, while interior nodes have tiny ones. So the tree is strongly pulled toward unexplored space. This Voronoi bias is RRT's main strength."
+  "notes": "Why is RRT rapidly exploring? A node is extended exactly when the random sample falls in its Voronoi cell. Frontier nodes have huge cells, shown dark here, while interior nodes have tiny ones. So the tree is strongly pulled toward unexplored space. This Voronoi bias is RRT's main strength.",
+  "who": "Hong",
+  "start": 767,
+  "dur": 20,
+  "clicks": 3,
+  "script": "Why is RRT rapidly exploring?\n\n(CLICK) A node is extended exactly when the random sample falls in its Voronoi cell.\n\n(CLICK) Frontier nodes have huge cells, shown dark here, while interior nodes have tiny ones. So the tree is strongly pulled toward unexplored space.\n\n(CLICK) This Voronoi bias is RRT's main strength."
  },
  {
   "n": 39,
   "title": "RRT parameters cheat sheet",
   "speaker": "Hoang Phi Hong",
-  "notes": "This table collects the RRT parameters: an iteration or time budget, so the planner stops when there is no solution; the step size; the goal bias; the distance metric with its nearest-neighbour structure; and the local planner with its collision-checking resolution."
+  "notes": "This table collects the RRT parameters: an iteration or time budget, so the planner stops when there is no solution; the step size; the goal bias; the distance metric with its nearest-neighbour structure; and the local planner with its collision-checking resolution.",
+  "who": "Hong",
+  "start": 787,
+  "dur": 16,
+  "clicks": 0,
+  "script": "This table collects the RRT parameters: an iteration or time budget, so the planner stops when there is no solution; the step size; the goal bias; the distance metric with its nearest-neighbour structure; and the local planner with its collision-checking resolution."
  },
  {
   "n": 40,
   "title": "RRT guarantees",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT is probabilistically complete: as iterations grow it covers free space and finds a path with probability approaching one. But it is not asymptotically optimal. Edges are never changed, so the first, zig-zag path is never improved. Karaman and Frazzoli proved that RRT's cost converges to a suboptimal value with probability one."
+  "notes": "RRT is probabilistically complete: as iterations grow it covers free space and finds a path with probability approaching one. But it is not asymptotically optimal. Edges are never changed, so the first, zig-zag path is never improved. Karaman and Frazzoli proved that RRT's cost converges to a suboptimal value with probability one.",
+  "who": "Hong",
+  "start": 803,
+  "dur": 21,
+  "clicks": 1,
+  "script": "RRT is probabilistically complete: as iterations grow it covers free space and finds a path with probability approaching one. But it is not asymptotically optimal.\n\n(CLICK) Edges are never changed, so the first, zig-zag path is never improved. Karaman and Frazzoli proved that RRT's cost converges to a suboptimal value with probability one."
  },
  {
   "n": 41,
   "title": "RRT-Connect: two trees",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT-Connect grows two trees, one from the start and one from the goal. Each iteration extends one tree toward a random sample, then greedily tries to connect the other tree to the new node. Then the trees swap roles. It needs no goal bias and is still one of the fastest planners for finding a first solution."
+  "notes": "RRT-Connect grows two trees, one from the start and one from the goal. Each iteration extends one tree toward a random sample, then greedily tries to connect the other tree to the new node. Then the trees swap roles. It needs no goal bias and is still one of the fastest planners for finding a first solution.",
+  "who": "Hong",
+  "start": 824,
+  "dur": 23,
+  "clicks": 3,
+  "script": "RRT-Connect grows two trees, one from the start and one from the goal.\n\n(CLICK) Each iteration extends one tree toward a random sample, then greedily tries to connect the other tree to the new node.\n\n(CLICK) Then the trees swap roles.\n\n(CLICK) It needs no goal bias and is still one of the fastest planners for finding a first solution."
  },
  {
   "n": 42,
   "title": "EXTEND and CONNECT",
   "speaker": "Hoang Phi Hong",
-  "notes": "EXTEND returns one of three states. Reached means we arrived exactly at the target. Advanced means we moved one step toward it. Trapped means the motion collided and nothing was added. CONNECT simply repeats EXTEND while the result is Advanced, so it stops when it reaches the target or gets trapped."
+  "notes": "EXTEND returns one of three states. Reached means we arrived exactly at the target. Advanced means we moved one step toward it. Trapped means the motion collided and nothing was added. CONNECT simply repeats EXTEND while the result is Advanced, so it stops when it reaches the target or gets trapped.",
+  "who": "Hong",
+  "start": 847,
+  "dur": 20,
+  "clicks": 2,
+  "script": "EXTEND returns one of three states. Reached means we arrived exactly at the target.\n\n(CLICK) Advanced means we moved one step toward it.\n\n(CLICK) Trapped means the motion collided and nothing was added. CONNECT simply repeats EXTEND while the result is Advanced, so it stops when it reaches the target or gets trapped."
  },
  {
   "n": 43,
   "title": "RRT-Connect pseudocode",
   "speaker": "Hoang Phi Hong",
-  "notes": "Here is the pseudocode. Extend tree A toward a random sample. If that did not fail, call CONNECT on tree B toward the new node. If CONNECT reaches it, the trees meet and we join the two half paths. Otherwise swap the trees and continue. The greedy connect gives fast first solutions, but the guarantees are the same as RRT."
+  "notes": "Here is the pseudocode. Extend tree A toward a random sample. If that did not fail, call CONNECT on tree B toward the new node. If CONNECT reaches it, the trees meet and we join the two half paths. Otherwise swap the trees and continue. The greedy connect gives fast first solutions, but the guarantees are the same as RRT.",
+  "who": "Hong",
+  "start": 867,
+  "dur": 24,
+  "clicks": 1,
+  "script": "Here is the pseudocode. Extend tree A toward a random sample. If that did not fail, call CONNECT on tree B toward the new node.\n\n(CLICK) If CONNECT reaches it, the trees meet and we join the two half paths. Otherwise swap the trees and continue. The greedy connect gives fast first solutions, but the guarantees are the same as RRT."
  },
  {
   "n": 44,
   "title": "Path shortcutting",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT paths are jagged, but a cheap post-processing step helps a lot. We keep two pointers on the path and try to connect them directly; if the straight segment is free we skip all the waypoints in between. The result has far fewer waypoints and is shorter and smoother. It is good enough in practice, but not optimal."
+  "notes": "RRT paths are jagged, but a cheap post-processing step helps a lot. We keep two pointers on the path and try to connect them directly; if the straight segment is free we skip all the waypoints in between. The result has far fewer waypoints and is shorter and smoother. It is good enough in practice, but not optimal.",
+  "who": "Hong",
+  "start": 891,
+  "dur": 23,
+  "clicks": 3,
+  "script": "RRT paths are jagged, but a cheap post-processing step helps a lot.\n\n(CLICK) We keep two pointers on the path and try to connect them directly; if the straight segment is free we skip all the waypoints in between.\n\n(CLICK) The result has far fewer waypoints and is shorter and smoother.\n\n(CLICK) It is good enough in practice, but not optimal."
  },
  {
   "n": 45,
   "title": "RRT*: adding cost to the tree",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT star makes RRT asymptotically optimal. To optimise, we first need costs: each node stores its cost-to-come g, the cost of the tree path from the start. The sampling, nearest and steer steps are unchanged; only the step that adds the new node changes. It now looks at all nodes within a radius and does two things: choose a parent and rewire."
+  "notes": "RRT star makes RRT asymptotically optimal. To optimise, we first need costs: each node stores its cost-to-come g, the cost of the tree path from the start. The sampling, nearest and steer steps are unchanged; only the step that adds the new node changes. It now looks at all nodes within a radius and does two things: choose a parent and rewire.",
+  "who": "Hong",
+  "start": 914,
+  "dur": 25,
+  "clicks": 3,
+  "script": "RRT star makes RRT asymptotically optimal.\n\n(CLICK) To optimise, we first need costs: each node stores its cost-to-come g, the cost of the tree path from the start.\n\n(CLICK) The sampling, nearest and steer steps are unchanged; only the step that adds the new node changes.\n\n(CLICK) It now looks at all nodes within a radius and does two things: choose a parent and rewire."
  },
  {
   "n": 46,
   "title": "RRT*: choose parent, then rewire",
   "speaker": "Hoang Phi Hong",
-  "notes": "First, choose parent: among the neighbours within the radius, connect q new to the one that minimises cost-to-come plus edge cost, not simply to the nearest node. Second, rewire: for every neighbour, if going through q new is cheaper than its current path, change its parent to q new and remove the old edge, so the structure stays a tree."
+  "notes": "First, choose parent: among the neighbours within the radius, connect q new to the one that minimises cost-to-come plus edge cost, not simply to the nearest node. Second, rewire: for every neighbour, if going through q new is cheaper than its current path, change its parent to q new and remove the old edge, so the structure stays a tree.",
+  "who": "Hong",
+  "start": 939,
+  "dur": 24,
+  "clicks": 0,
+  "script": "First, choose parent: among the neighbours within the radius, connect q new to the one that minimises cost-to-come plus edge cost, not simply to the nearest node. Second, rewire: for every neighbour, if going through q new is cheaper than its current path, change its parent to q new and remove the old edge, so the structure stays a tree."
  },
  {
   "n": 47,
   "title": "RRT* pseudocode (new step 4)",
   "speaker": "Hoang Phi Hong",
-  "notes": "In pseudocode, the choose-parent loop scans the near set and keeps the cheapest collision-free parent. The rewire loop scans the near set again and switches parents whenever the path through q new is cheaper. An important invariant is that every node's cost equals its parent's cost plus the edge cost, so a rewire must update the costs of the whole subtree."
+  "notes": "In pseudocode, the choose-parent loop scans the near set and keeps the cheapest collision-free parent. The rewire loop scans the near set again and switches parents whenever the path through q new is cheaper. An important invariant is that every node's cost equals its parent's cost plus the edge cost, so a rewire must update the costs of the whole subtree.",
+  "who": "Hong",
+  "start": 963,
+  "dur": 24,
+  "clicks": 1,
+  "script": "In pseudocode, the choose-parent loop scans the near set and keeps the cheapest collision-free parent. The rewire loop scans the near set again and switches parents whenever the path through q new is cheaper.\n\n(CLICK) An important invariant is that every node's cost equals its parent's cost plus the edge cost, so a rewire must update the costs of the whole subtree."
  },
  {
   "n": 48,
   "title": "RRT* radius and complexity",
   "speaker": "Hoang Phi Hong",
-  "notes": "The radius follows the same law as PRM star, capped by the step size. It gives about log n neighbours, so each iteration costs logarithmic time for the near query plus logarithmically many collision checks, and n samples cost n log n overall. The constant gamma is a trade-off: too small converges slowly, too large makes iterations expensive."
+  "notes": "The radius follows the same law as PRM star, capped by the step size. It gives about log n neighbours, so each iteration costs logarithmic time for the near query plus logarithmically many collision checks, and n samples cost n log n overall. The constant gamma is a trade-off: too small converges slowly, too large makes iterations expensive.",
+  "who": "Hong",
+  "start": 987,
+  "dur": 23,
+  "clicks": 2,
+  "script": "The radius follows the same law as PRM star, capped by the step size.\n\n(CLICK) It gives about log n neighbours, so each iteration costs logarithmic time for the near query plus logarithmically many collision checks, and n samples cost n log n overall.\n\n(CLICK) The constant gamma is a trade-off: too small converges slowly, too large makes iterations expensive."
  },
  {
   "n": 49,
   "title": "RRT vs RRT*",
   "speaker": "Hoang Phi Hong",
-  "notes": "Here is the difference on the same map and seed. RRT's tree is chaotic and its path is long and jagged. RRT star's tree looks like straight rays from the start, because every node is connected through the cheapest route, and the path hugs the obstacle corner. The price is more computation per iteration."
+  "notes": "Here is the difference on the same map and seed. RRT's tree is chaotic and its path is long and jagged. RRT star's tree looks like straight rays from the start, because every node is connected through the cheapest route, and the path hugs the obstacle corner. The price is more computation per iteration.",
+  "who": "Hong",
+  "start": 1010,
+  "dur": 22,
+  "clicks": 0,
+  "script": "Here is the difference on the same map and seed. RRT's tree is chaotic and its path is long and jagged. RRT star's tree looks like straight rays from the start, because every node is connected through the cheapest route, and the path hugs the obstacle corner. The price is more computation per iteration."
  },
  {
   "n": 50,
   "title": "Asymptotic optimality is slow",
   "speaker": "Hoang Phi Hong",
-  "notes": "Asymptotic optimality is a statement about infinity; it says nothing about how fast we converge. After the first solution, most uniform samples land in places that cannot possibly improve it, so they are wasted work. And the useful region becomes exponentially small as dimension grows. Informed sampling attacks exactly this problem."
+  "notes": "Asymptotic optimality is a statement about infinity; it says nothing about how fast we converge. After the first solution, most uniform samples land in places that cannot possibly improve it, so they are wasted work. And the useful region becomes exponentially small as dimension grows. Informed sampling attacks exactly this problem.",
+  "who": "Hong",
+  "start": 1032,
+  "dur": 20,
+  "clicks": 2,
+  "script": "Asymptotic optimality is a statement about infinity; it says nothing about how fast we converge.\n\n(CLICK) After the first solution, most uniform samples land in places that cannot possibly improve it, so they are wasted work. And the useful region becomes exponentially small as dimension grows.\n\n(CLICK) Informed sampling attacks exactly this problem."
  },
  {
   "n": 51,
   "title": "Informed RRT*: sample only where it can help",
   "speaker": "Hoang Phi Hong",
-  "notes": "Informed RRT star, by Gammell and colleagues, samples only where improvement is possible. For any state x, the straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps the states where this bound is below the current best cost. It is an ellipse, or a hyperspheroid in higher dimension, with start and goal as foci, and it shrinks as the solution improves."
+  "notes": "Informed RRT star, by Gammell and colleagues, samples only where improvement is possible. For any state x, the straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps the states where this bound is below the current best cost. It is an ellipse, or a hyperspheroid in higher dimension, with start and goal as foci, and it shrinks as the solution improves.",
+  "who": "Hong",
+  "start": 1052,
+  "dur": 30,
+  "clicks": 3,
+  "script": "Informed RRT star, by Gammell and colleagues, samples only where improvement is possible.\n\n(CLICK) For any state x, the straight-line distance from start to x plus x to goal is a lower bound on any path through x.\n\n(CLICK) The informed set keeps the states where this bound is below the current best cost.\n\n(CLICK) It is an ellipse, or a hyperspheroid in higher dimension, with start and goal as foci, and it shrinks as the solution improves."
  },
  {
   "n": 52,
   "title": "Proof: the informed set contains every improving state",
   "speaker": "Hoang Phi Hong",
-  "notes": "The key proof is short. Suppose a state x lies on a path that beats the current best. That path is at least as long as two straight segments through x, by the triangle inequality, so the heuristic is below the path cost, which is below c best. Therefore x is in the informed set. States outside can never help. With obstacles the set is a superset of the truly useful states."
+  "notes": "The key proof is short. Suppose a state x lies on a path that beats the current best. That path is at least as long as two straight segments through x, by the triangle inequality, so the heuristic is below the path cost, which is below c best. Therefore x is in the informed set. States outside can never help. With obstacles the set is a superset of the truly useful states.",
+  "who": "Hong",
+  "start": 1082,
+  "dur": 29,
+  "clicks": 3,
+  "script": "The key proof is short. Suppose a state x lies on a path that beats the current best.\n\n(CLICK) That path is at least as long as two straight segments through x, by the triangle inequality, so the heuristic is below the path cost, which is below c best.\n\n(CLICK) Therefore x is in the informed set.\n\n(CLICK) States outside can never help. With obstacles the set is a superset of the truly useful states."
  },
  {
   "n": 53,
   "title": "Sampling the hyperspheroid directly",
   "speaker": "Hoang Phi Hong",
-  "notes": "We do not sample by rejection, which becomes hopeless. Instead we sample the ellipsoid directly. Draw a uniform point in the unit ball, stretch it with a diagonal matrix whose first radius is half the best cost and the others depend on c best and c min, rotate the first axis onto the start-goal line, and translate to the centre. Every sample lands inside the informed set."
+  "notes": "We do not sample by rejection, which becomes hopeless. Instead we sample the ellipsoid directly. Draw a uniform point in the unit ball, stretch it with a diagonal matrix whose first radius is half the best cost and the others depend on c best and c min, rotate the first axis onto the start-goal line, and translate to the centre. Every sample lands inside the informed set.",
+  "who": "Hong",
+  "start": 1111,
+  "dur": 27,
+  "clicks": 3,
+  "script": "We do not sample by rejection, which becomes hopeless.\n\n(CLICK) Instead we sample the ellipsoid directly.\n\n(CLICK) Draw a uniform point in the unit ball, stretch it with a diagonal matrix whose first radius is half the best cost and the others depend on c best and c min, rotate the first axis onto the start-goal line, and translate to the centre.\n\n(CLICK) Every sample lands inside the informed set."
  },
  {
   "n": 54,
   "title": "How much does informed sampling help?",
   "speaker": "Hoang Phi Hong",
-  "notes": "How much does this help? The volume of the informed set has a closed form. Dividing by the volume of the planning domain gives the chance that a uniform sample is useful. The chart shows it on a log scale: it falls exponentially with dimension and as the solution approaches the optimum. At ten dimensions, near the optimum, almost no uniform sample would help."
+  "notes": "How much does this help? The volume of the informed set has a closed form. Dividing by the volume of the planning domain gives the chance that a uniform sample is useful. The chart shows it on a log scale: it falls exponentially with dimension and as the solution approaches the optimum. At ten dimensions, near the optimum, almost no uniform sample would help.",
+  "who": "Hong",
+  "start": 1138,
+  "dur": 26,
+  "clicks": 3,
+  "script": "How much does this help?\n\n(CLICK) The volume of the informed set has a closed form.\n\n(CLICK) Dividing by the volume of the planning domain gives the chance that a uniform sample is useful. The chart shows it on a log scale: it falls exponentially with dimension and as the solution approaches the optimum.\n\n(CLICK) At ten dimensions, near the optimum, almost no uniform sample would help."
  },
  {
   "n": 55,
   "title": "Informed RRT*: what changes",
   "speaker": "Hoang Phi Hong",
-  "notes": "Informed RRT star changes very little code. Until a first solution exists it is exactly RRT star. Afterwards it samples from the ellipsoid, and whenever the best cost improves it prunes nodes whose heuristic exceeds the best cost. It keeps the same guarantees as RRT star, but converges much faster."
+  "notes": "Informed RRT star changes very little code. Until a first solution exists it is exactly RRT star. Afterwards it samples from the ellipsoid, and whenever the best cost improves it prunes nodes whose heuristic exceeds the best cost. It keeps the same guarantees as RRT star, but converges much faster.",
+  "who": "Hong",
+  "start": 1164,
+  "dur": 20,
+  "clicks": 2,
+  "script": "Informed RRT star changes very little code.\n\n(CLICK) Until a first solution exists it is exactly RRT star. Afterwards it samples from the ellipsoid, and whenever the best cost improves it prunes nodes whose heuristic exceeds the best cost.\n\n(CLICK) It keeps the same guarantees as RRT star, but converges much faster."
  },
  {
   "n": 56,
   "title": "BIT*: Batch Informed Trees",
   "speaker": "Hoang Phi Hong",
-  "notes": "BIT star, Batch Informed Trees, combines sampling with heuristic graph search. Samples arrive in batches and implicitly define a random geometric graph. Instead of processing samples in random order, BIT star processes edges in order of their potential solution cost, like A star, and checks collisions lazily, only when an edge could still help. New batches are drawn from the informed set."
+  "notes": "BIT star, Batch Informed Trees, combines sampling with heuristic graph search. Samples arrive in batches and implicitly define a random geometric graph. Instead of processing samples in random order, BIT star processes edges in order of their potential solution cost, like A star, and checks collisions lazily, only when an edge could still help. New batches are drawn from the informed set.",
+  "who": "Hong",
+  "start": 1184,
+  "dur": 25,
+  "clicks": 3,
+  "script": "BIT star, Batch Informed Trees, combines sampling with heuristic graph search.\n\n(CLICK) Samples arrive in batches and implicitly define a random geometric graph.\n\n(CLICK) Instead of processing samples in random order, BIT star processes edges in order of their potential solution cost, like A star, and checks collisions lazily, only when an edge could still help.\n\n(CLICK) New batches are drawn from the informed set."
  },
  {
   "n": 57,
   "title": "State of the art",
   "speaker": "Hoang Phi Hong",
-  "notes": "Current research builds on these ideas. AIT star and EIT star run a cheap reverse search to obtain a much better heuristic than the straight line. VAMP shows that engineering matters too: vectorised collision checking makes planning hundreds of times faster. FCIT star uses this speed to search a fully connected graph instead of a radius-limited one."
+  "notes": "Current research builds on these ideas. AIT star and EIT star run a cheap reverse search to obtain a much better heuristic than the straight line. VAMP shows that engineering matters too: vectorised collision checking makes planning hundreds of times faster. FCIT star uses this speed to search a fully connected graph instead of a radius-limited one.",
+  "who": "Hong",
+  "start": 1209,
+  "dur": 23,
+  "clicks": 0,
+  "script": "Current research builds on these ideas. AIT star and EIT star run a cheap reverse search to obtain a much better heuristic than the straight line. VAMP shows that engineering matters too: vectorised collision checking makes planning hundreds of times faster. FCIT star uses this speed to search a fully connected graph instead of a radius-limited one."
  },
  {
   "n": 58,
   "title": "All planners at a glance",
   "speaker": "Hoang Phi Hong",
-  "notes": "This table summarises everything. PRM and PRM star serve multiple queries, the tree planners serve single queries. The planners with a shrinking radius are asymptotically optimal. All have the same asymptotic time with a kd-tree, so the practical differences come from constants: how many samples are useful and how many collision checks are done."
+  "notes": "This table summarises everything. PRM and PRM star serve multiple queries, the tree planners serve single queries. The planners with a shrinking radius are asymptotically optimal. All have the same asymptotic time with a kd-tree, so the practical differences come from constants: how many samples are useful and how many collision checks are done.",
+  "who": "Hong",
+  "start": 1232,
+  "dur": 22,
+  "clicks": 0,
+  "script": "This table summarises everything. PRM and PRM star serve multiple queries, the tree planners serve single queries. The planners with a shrinking radius are asymptotically optimal. All have the same asymptotic time with a kd-tree, so the practical differences come from constants: how many samples are useful and how many collision checks are done."
  },
  {
   "n": 59,
   "title": "Our project: what the experiments show",
   "speaker": "Hoang Phi Hong",
-  "notes": "Finally, how this became our project. We implemented RRT, RRT-Connect, RRT star and Informed RRT star in two to four dimensions, with our own kd-tree and an exact collision checker, and used OMPL's RRT-Connect as the baseline. PRM stays as background knowledge. We ran three problem classes, three dimensions and five planners with fifty runs each, two thousand two hundred and fifty runs in total. The picture matches the theory. For the first solution, RRT-Connect is the most reliable: in the four-dimensional narrow passage OMPL solves every run, while RRT star solves eighty percent. For quality it is the opposite. The flat curves are RRT and RRT-Connect, which stop at their first path, thirty to two hundred percent above the optimum. RRT star keeps improving, and Informed RRT star improves fastest, beating RRT star in all nine settings. In four-dimensional clutter it ends within a fifth of a percent of the best known cost, while RRT star is still twenty percent above. And when we halve the radius constant below the theoretical bound, RRT star stops converging in four dimensions."
+  "notes": "Finally, how this became our project. We implemented RRT, RRT-Connect, RRT star and Informed RRT star in two to four dimensions, with our own kd-tree and an exact collision checker, and used OMPL's RRT-Connect as the baseline. PRM stays as background knowledge. We ran three problem classes, three dimensions and five planners with fifty runs each, two thousand two hundred and fifty runs in total. Let me first show it running on one bug-trap problem. (DEMO) In two seconds, RRT and RRT-Connect stop at long paths, while RRT star and Informed RRT star come within two percent of the optimum. Across all runs, the picture matches the theory. For the first solution, RRT-Connect is the most reliable: in the four-dimensional narrow passage OMPL solves every run, while RRT star solves eighty percent. For quality it is the opposite. The flat curves are RRT and RRT-Connect, which stop at their first path, thirty to two hundred percent above the optimum. RRT star keeps improving, and Informed RRT star improves fastest, beating RRT star in all nine settings. In four-dimensional clutter it ends within a fifth of a percent of the best known cost, while RRT star is still twenty percent above. And when we halve the radius constant below the theoretical bound, RRT star stops converging in four dimensions.",
+  "who": "Hong",
+  "start": 1254,
+  "dur": 112,
+  "clicks": 3,
+  "script": "Finally, how this became our project. We implemented RRT, RRT-Connect, RRT star and Informed RRT star in two to four dimensions, with our own kd-tree and an exact collision checker, and used OMPL's RRT-Connect as the baseline. PRM stays as background knowledge.\n\n(CLICK) We ran three problem classes, three dimensions and five planners with fifty runs each, two thousand two hundred and fifty runs in total. Let me first show it running on one bug-trap problem. (DEMO) In two seconds, RRT and RRT-Connect stop at long paths, while RRT star and Informed RRT star come within two percent of the optimum.\n\n(CLICK) Across all runs, the picture matches the theory. For the first solution, RRT-Connect is the most reliable: in the four-dimensional narrow passage OMPL solves every run, while RRT star solves eighty percent. For quality it is the opposite. The flat curves are RRT and RRT-Connect, which stop at their first path, thirty to two hundred percent above the optimum.\n\n(CLICK) RRT star keeps improving, and Informed RRT star improves fastest, beating RRT star in all nine settings. In four-dimensional clutter it ends within a fifth of a percent of the best known cost, while RRT star is still twenty percent above. And when we halve the radius constant below the theoretical bound, RRT star stops converging in four dimensions."
  },
  {
   "n": 60,
   "title": "Summary and key references",
   "speaker": "Hoang Phi Hong",
-  "notes": "To conclude: sampling-based planners trade exact guarantees for probabilistic ones and in exchange scale to high dimension. PRM builds reusable roadmaps, RRT answers single queries fast, the star versions add asymptotic optimality, and informed and batch planners spend samples only where they can help. Our own experiments confirmed this: the higher the dimension, the more informed sampling pays off. Thank you for watching."
+  "notes": "To conclude: sampling-based planners trade exact guarantees for probabilistic ones and in exchange scale to high dimension. PRM builds reusable roadmaps, RRT answers single queries fast, the star versions add asymptotic optimality, and informed and batch planners spend samples only where they can help. Our own experiments confirmed this: the higher the dimension, the more informed sampling pays off. Thank you for watching.",
+  "who": "Hong",
+  "start": 1366,
+  "dur": 25,
+  "clicks": 3,
+  "script": "To conclude: sampling-based planners trade exact guarantees for probabilistic ones and in exchange scale to high dimension.\n\n(CLICK) PRM builds reusable roadmaps, RRT answers single queries fast, the star versions add asymptotic optimality, and informed and batch planners spend samples only where they can help.\n\n(CLICK) Our own experiments confirmed this: the higher the dimension, the more informed sampling pays off.\n\n(CLICK) Thank you for watching."
  }
 ]

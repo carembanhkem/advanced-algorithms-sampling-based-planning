@@ -6,7 +6,7 @@ const pptxgen = require("pptxgenjs");
 
 const HERE = __dirname;
 const SLIDES = require("./content.js");
-const OUT_PPTX = path.join(HERE, "Topic1_Sampling_Based_Planning.pptx");
+const OUT_PPTX = path.join(HERE, "Topic1_Sampling_Based_Planning_Animated.pptx");
 const SKILL = process.env.PPTX_SKILL_DIR;
 
 const THEME = {
@@ -270,7 +270,7 @@ SLIDES.forEach((s, i) => {
 function speaker(n) { return n <= 30 ? "Nguyen Nhat Tan" : "Hoang Phi Hong"; }
 let md = "# Transcript — Sampling-Based Motion Planning (Topic 1)\n\n";
 const words = SLIDES.reduce((a, s) => a + s.notes.split(/\s+/).length, 0);
-md += `Read along with \`Topic1_Sampling_Based_Planning.pptx\`. The same text is in each slide's speaker notes.\n\n`;
+md += `Read along with \`Topic1_Sampling_Based_Planning_Animated.pptx\`. The same text is in each slide's speaker notes.\n\n`;
 md += `Total: ${SLIDES.length} slides, ${words} words ≈ ${Math.round(words / 150)} minutes at 150 words/min.\n`;
 md += "Speakers: **Nguyen Nhat Tan** slides 1–30 (Foundations + PRM) · **Hoang Phi Hong** slides 31–" + SLIDES.length + " (RRT family).\n\n";
 SLIDES.forEach((s, i) => {
