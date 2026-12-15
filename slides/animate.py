@@ -20,7 +20,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu
 
 HERE = Path(__file__).resolve().parent
-DECK = HERE / "Topic1_Sampling_Based_Planning_Animated.pptx"
+DECK = HERE / "Topic1_Slides.pptx"
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 
 WPM = 150                 # speaking rate used for the time column
@@ -29,19 +29,22 @@ DEMO_SECONDS = 25
 SPEAKERS = {"Nguyen Nhat Tan": "Tan", "Hoang Phi Hong": "Hong"}
 
 DEMO_RUN = "python examples/demo.py"
-DEMO_SETUP = f"""## Before recording
+def demo_setup(tan, hong, demo_n):
+    """tan, hong: (first, last) slide numbers; demo_n: slide with the live demo."""
+    return f"""## Before recording
 
-**Who records what.** Nhat Tan presents slides 1–30 (foundations and PRM), Phi Hong presents slides
-31–60 (the RRT family and our project). Each part must be at least 5 minutes. Record each part as its own
-clip in PowerPoint (Slide Show → Record) or with screen capture, then join the clips. The handover is
-scripted: Tan's last sentence on slide 30 hands over, and Hong's first sentence on slide 31 thanks Tan.
+**Who records what.** Nhat Tan presents slides {tan[0]}–{tan[1]} (foundations and PRM), Phi Hong presents
+slides {hong[0]}–{hong[1]} (the RRT family, informed sampling and our results). Each part must be at least
+5 minutes. Record each part as its own clip in PowerPoint (Slide Show → Record) or with screen capture, then
+join the clips. The handover is scripted: Tan's last sentence on slide {tan[1]} hands over, and Hong's first
+sentence on slide {hong[0]} thanks Tan.
 
 **Clicks.** Every slide opens with its first block already visible. At each **(CLICK)** press → (or
 Space or click) once, then keep reading; the next block fades in. The number of (CLICK)s per slide is
 listed in the table below and in the first line of each slide's speaker notes in PowerPoint. Slides
 with 0 clicks have no animation; just read and move on.
 
-**Live demo on slide 59 (Hong, about {DEMO_SECONDS} s).** Prepare a terminal before recording:
+**Live demo on slide {demo_n} (Hong, about {DEMO_SECONDS} s).** Prepare a terminal before recording:
 
 1. Open PowerShell in the code folder:
 
@@ -78,53 +81,37 @@ DEMO_CUE = ("[DEMO] At (DEMO): switch to the prepared terminal, run python examp
 
 # ----------------------------------------------------------------------------- slide anatomy
 
-def block_groups(slide, kind):
-    """Shapes of the slide split into display blocks, in reading order.
+def block_groups(slide):
+    """Shapes of the slide split into display blocks, using the objectNames set by build_deck.js.
 
-    Returns (static, blocks, para_box): static shapes stay visible; blocks are lists of shapes;
-    para_box, if set, is a bullet text box whose paragraphs are the blocks instead.
+    "b<k>-..." belongs to block k (b0 = static, b1 = visible from the start); "para-box" is a bullet
+    list whose paragraphs are the blocks. Returns (static, blocks, para_box).
     """
-    shapes = [sh for sh in slide.shapes if not sh.is_placeholder]
-    names = [sh.name for sh in shapes]
+    static, blocks, para_box = [], {}, None
+    for sh in slide.shapes:
+        if sh.is_placeholder:
+            continue
+        if sh.name == "para-box":
+            para_box = sh
+            continue
+        m = re.match(r"b(\d+)-", sh.name)
+        k = int(m.group(1)) if m else 0
+        if k == 0:
+            static.append(sh)
+        else:
+            blocks.setdefault(k, []).append(sh)
+    return static, [blocks[k] for k in sorted(blocks)], para_box
 
-    def split_named(prefix):
-        blocks, cur = [], None
-        static = []
-        for sh in shapes:
-            if re.fullmatch(prefix, sh.name):
-                cur = [sh]
-                blocks.append(cur)
-            elif cur is not None:
-                cur.append(sh)
-            else:
-                static.append(sh)
-        return static, blocks, None
 
-    if kind in ("title", "section", "table"):
-        return shapes, [], None
-    if kind in ("figure", "chart-grid", "chart-informed"):
-        box = shapes[0]                      # bullet text box first, then picture/chart (+ caption)
-        return shapes[1:], [], box
-    if kind == "figure-wide":
-        i = names.index("caption-card")
-        return shapes[:i], [shapes[i:]], None
-    if kind == "cards":
-        return split_named(r"card-\d+")
-    if kind == "code":
-        return split_named(r"note-\d+")
-    if kind == "formula":
-        return split_named(r"point-\d+")
-    if kind == "compare":
-        return split_named(r"(left|right)-column")
-    if kind == "refs":
-        static, blocks, _ = split_named(r"summary-\d+")
-        # the references card (last 3 shapes of the last block) stays visible
-        last = blocks[-1]
-        k = next(i for i, sh in enumerate(last) if sh.name == "references-card")
-        static += last[k:]
-        blocks[-1] = last[:k]
-        return static, blocks, None
-    raise ValueError(kind)
+def fix_paragraph_props(slide):
+    """pptxgenjs writes one <a:pPr> per run; a paragraph may have only one, first. Keep the first."""
+    for p in slide._element.iter(qn("a:p")):
+        pprs = p.findall(qn("a:pPr"))
+        for extra in pprs[1:]:
+            p.remove(extra)
+        if pprs and p.index(pprs[0]) != 0:
+            p.remove(pprs[0])
+            p.insert(0, pprs[0])
 
 
 def sentences(text):
@@ -256,21 +243,16 @@ def words(script):
     return len(script.replace("(CLICK)", "").replace("(DEMO)", "").split())
 
 
-def kinds_from_content():
-    src = (HERE / "content.js").read_text(encoding="utf-8")
-    return re.findall(r'kind:\s*"([a-z-]+)"', src)
-
-
 def main():
     meta = json.loads((HERE / "transcript.json").read_text(encoding="utf-8"))
-    kinds = kinds_from_content()
     prs = Presentation(str(DECK))
     slides = list(prs.slides)
-    assert len(slides) == len(meta) == len(kinds), (len(slides), len(meta), len(kinds))
+    assert len(slides) == len(meta), (len(slides), len(meta))
 
     rows, t = [], 0
-    for sl, m, kind in zip(slides, meta, kinds):
-        static, blocks, box = block_groups(sl, kind)
+    for sl, m in zip(slides, meta):
+        fix_paragraph_props(sl)
+        static, blocks, box = block_groups(sl)
         notes = m["notes"].strip()
         n_sent = len(sentences(notes))
         if box is not None:
@@ -291,8 +273,8 @@ def main():
         header = f"{who.upper()} · {mmss(dur)} ({mmss(t)}–{mmss(t + dur)}). {cl}"
         tf = sl.notes_slide.notes_text_frame
         tf.text = header + "\n\n" + script + (f"\n\n{DEMO_CUE}" if "(DEMO)" in script else "")
-        rows.append(dict(n=m["n"], title=m["title"], speaker=m["speaker"], notes=notes, who=who, start=t, dur=dur,
-                         clicks=clicks, script=script))
+        rows.append(dict(n=m["n"], title=m["title"], kind=m.get("kind"), part=m.get("part"), speaker=m["speaker"],
+                         notes=notes, who=who, start=t, dur=dur, clicks=clicks, script=script))
         t += dur
     prs.save(str(DECK))
 
@@ -300,22 +282,25 @@ def main():
     tan = sum(r["dur"] for r in rows if r["who"] == "Tan")
     hong = sum(r["dur"] for r in rows if r["who"] == "Hong")
     n_clicks = sum(r["clicks"] for r in rows)
+    rng = {w: (min(r["n"] for r in rows if r["who"] == w), max(r["n"] for r in rows if r["who"] == w)) for w in ("Tan", "Hong")}
+    demo_n = next(r["n"] for r in rows if "(DEMO)" in r["script"])
     out = ["# Topic 1 · Sampling-Based Motion Planning — presentation transcript", "",
-           f"Recorded video, {mmss(t)} in total at {WPM} words per minute: Nhat Tan {mmss(tan)} on slides 1–30, "
-           f"Phi Hong {mmss(hong)} on slides 31–60. {n_clicks} animation clicks in all. Generated from the speaker "
+           f"Recorded video, {mmss(t)} in total at {WPM} words per minute: Nhat Tan {mmss(tan)} on slides "
+           f"{rng['Tan'][0]}–{rng['Tan'][1]}, Phi Hong {mmss(hong)} on slides {rng['Hong'][0]}–{rng['Hong'][1]}. {n_clicks} animation clicks in all. Generated from the speaker "
            "notes in `slides/content.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the "
            "scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.", "",
            "| # | Slide | Speaker | Time | Clicks |", "|---|---|---|---|---|"]
     for r in rows:
         out.append(f"| {r['n']} | {r['title']} | {r['who']} | {mmss(r['start'])}–{mmss(r['start'] + r['dur'])} "
                    f"| {r['clicks']}{' + demo' if '(DEMO)' in r['script'] else ''} |")
-    out += ["", DEMO_SETUP, ""]
+    out += ["", demo_setup(rng["Tan"], rng["Hong"], demo_n), ""]
     prev = None
     for r in rows:
         if r["who"] != prev:
             name = "Nguyen Nhat Tan" if r["who"] == "Tan" else "Hoang Phi Hong"
-            part = "slides 1–30: foundations and PRM" if r["who"] == "Tan" else \
-                "slides 31–60: the RRT family and our project"
+            a_, b_ = rng[r["who"]]
+            part = f"slides {a_}–{b_}: " + ("foundations and PRM" if r["who"] == "Tan" else
+                                           "the RRT family, informed sampling and our results")
             total = tan if r["who"] == "Tan" else hong
             out += [f"# Part {1 if r['who'] == 'Tan' else 2} — {name} ({part}, {mmss(total)})", ""]
             prev = r["who"]
