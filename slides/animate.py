@@ -287,7 +287,7 @@ def main():
     out = ["# Topic 1 · Sampling-Based Motion Planning — presentation transcript", "",
            f"Recorded video, {mmss(t)} in total at {WPM} words per minute: Nhat Tan {mmss(tan)} on slides "
            f"{rng['Tan'][0]}–{rng['Tan'][1]}, Phi Hong {mmss(hong)} on slides {rng['Hong'][0]}–{rng['Hong'][1]}. {n_clicks} animation clicks in all. Generated from the speaker "
-           "notes in `slides/content.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the "
+           "notes in `slides/content_tan.js` and `slides/content_hong.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the "
            "scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.", "",
            "| # | Slide | Speaker | Time | Clicks |", "|---|---|---|---|---|"]
     for r in rows:

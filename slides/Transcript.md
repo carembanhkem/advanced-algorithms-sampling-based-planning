@@ -1,6 +1,6 @@
 # Topic 1 · Sampling-Based Motion Planning — presentation transcript
 
-Recorded video, 16:17 in total at 150 words per minute: Nhat Tan 6:34 on slides 1–25, Phi Hong 9:43 on slides 26–60. 113 animation clicks in all. Generated from the speaker notes in `slides/content.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.
+Recorded video, 16:17 in total at 150 words per minute: Nhat Tan 6:34 on slides 1–25, Phi Hong 9:43 on slides 26–60. 113 animation clicks in all. Generated from the speaker notes in `slides/content_tan.js` and `slides/content_hong.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.
 
 | # | Slide | Speaker | Time | Clicks |
 |---|---|---|---|---|
