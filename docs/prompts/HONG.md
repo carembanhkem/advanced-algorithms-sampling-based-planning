@@ -30,7 +30,7 @@ create, edit, generate or delete files that §1 lists under "Hong". Today is Day
    slides/content_hong.js and update it so it matches the deck.
 6. Show the diff; on my yes, commit, push, open a PR to main with gh pr create
    (title "Day 1: setup and outline (Hong)"). Do not merge it.
-Then remind me to send Tan my GitHub username (for CODEOWNERS) and to review Tan's Day 1 PR.
+Then remind me to review Tan's Day 1 PR (my GitHub account is Honghoangswe47).
 ```
 
 ## Day 2 · Fri 18 Dec: planners, Docker, E3, demo

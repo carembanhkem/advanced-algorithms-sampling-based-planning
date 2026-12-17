@@ -12,8 +12,7 @@ I am Nguyen Nhat Tan (Tan), working on PC-T. Read docs/PLAN_7DAYS.md first: foll
 create, edit, generate or delete files that §1 lists under "Tan". Today is Day 1.
 
 1. git switch main; git pull. Create branch tan/day1-setup.
-2. Create .github/CODEOWNERS giving each path in §1 to its owner (Tan = @carembanhkem; leave Hong's lines with
-   a placeholder comment "# Hong: <github-username>" and tell me to fill it in once Hong tells me the username).
+2. Create .github/CODEOWNERS giving each path in §1 to its owner (Tan = @carembanhkem, Hong = @Honghoangswe47).
 3. Walk me through the code I own, one module at a time, in this order: sbp/core/space.py, core/tree.py,
    core/collision.py, nn/kdtree.py, envs/problems.py, baselines/visibility_graph.py, baselines/ompl_runner.py.
    For each: what it does, the key algorithm, its complexity, and which test covers it. Ask me one check
@@ -23,7 +22,8 @@ create, edit, generate or delete files that §1 lists under "Tan". Today is Day 
    note for Hong instead of changing them.
 6. Show me the diff. When I say yes, commit with my identity, push the branch and open a PR to main with
    gh pr create (title "Day 1: setup (Tan)"). Do not merge it.
-Then remind me to: add Hong as collaborator (Settings → Collaborators), turn on branch protection for main
+Then remind me to: add Hong (GitHub Honghoangswe47) as collaborator (Settings → Collaborators), turn on
+branch protection for main
 (require a PR + 1 approval), and review Hong's Day 1 PR.
 ```
 
