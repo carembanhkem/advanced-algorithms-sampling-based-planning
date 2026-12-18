@@ -108,7 +108,7 @@ class Tree:
         X = self.X[order].copy()
         par = self.parent[order]
         cost = self.cost[order].copy()
-        self.nn = self.nn_cls.from_points(X) if hasattr(self.nn_cls, "from_points") else None
+        self.nn = self.nn_cls.from_points(X)  # every NN class provides a bulk build
         m = len(order)
         cap = max(1024, 2 * m)
         self.parent = np.full(cap, -1, dtype=np.int64)
