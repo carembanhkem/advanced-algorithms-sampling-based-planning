@@ -17,5 +17,5 @@ Quick start:
 ```
 cd topic1-sbp
 python examples/demo.py      # one 2D problem, all four planners, saves examples/demo.png
-python -m pytest -q          # 50 unit tests
+python -m pytest -q          # unit tests (about 8 minutes)
 ```
