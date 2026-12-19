@@ -225,6 +225,8 @@ class DynamicKDTree:
     def knn(self, q: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         """Return (indices, distances) of the k nearest points, sorted by distance."""
         k = min(k, self.n)
+        if k <= 0:
+            return np.empty(0, dtype=np.int64), np.empty(0)
         heap: list = []
         buf = self._buffer()
         if len(buf):
@@ -272,6 +274,8 @@ class BruteNN:
         return np.einsum("ij,ij->i", diff, diff)
 
     def nearest(self, q):
+        if self.n == 0:
+            raise ValueError("empty tree")
         d2 = self._d2(q)
         j = int(np.argmin(d2))
         return j, float(np.sqrt(d2[j]))
@@ -282,8 +286,10 @@ class BruteNN:
         return idx.astype(np.int64), np.sqrt(d2[idx])
 
     def knn(self, q, k):
-        d2 = self._d2(q)
         k = min(k, self.n)
+        if k <= 0:
+            return np.empty(0, dtype=np.int64), np.empty(0)
+        d2 = self._d2(q)
         idx = np.argpartition(d2, k - 1)[:k] if k < self.n else np.arange(self.n)
         idx = idx[np.argsort(d2[idx])]
         return idx.astype(np.int64), np.sqrt(d2[idx])
