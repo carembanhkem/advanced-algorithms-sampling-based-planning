@@ -68,11 +68,10 @@ class RRTStar(Planner):
         n = max(n, 2)
         return min(self.gamma * (math.log(n) / n) ** (1 / self.pb.d), self.eta)
 
-    def _sample(self) -> np.ndarray:
+    def _sample(self) -> np.ndarray | None:
         if self.informed and math.isfinite(self.best_cost):
-            if self.informed_mode == "direct":
-                return self.sampler.sample(self.rng, self.best_cost)
-            return self.sampler.sample_rejection(self.rng, self.best_cost)
+            sample = self.sampler.sample if self.informed_mode == "direct" else self.sampler.sample_rejection
+            return sample(self.rng, self.best_cost, deadline=self._t0 + self.time_limit)
         if self.rng.random() < self.goal_bias:
             return self.pb.goal
         return self.pb.space.sample_uniform(self.rng)
@@ -144,6 +143,8 @@ class RRTStar(Planner):
             t0 = clock()
             x_rand = self._sample()
             t1 = clock(); prof["sample"] += t1 - t0
+            if x_rand is None:
+                continue
             i_near, _ = T.nearest(x_rand)
             x_near = T.point(i_near)
             x_new = EuclideanSpace.steer(x_near, x_rand, self.eta)

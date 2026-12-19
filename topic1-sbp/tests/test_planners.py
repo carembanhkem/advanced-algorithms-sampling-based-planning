@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from sbp import PLANNERS, RRTStar, InformedRRTStar
+from sbp import PLANNERS, InformedRRTStar, RRTConnect, RRTStar
 from sbp.baselines.visibility_graph import shortest_path_2d
 from sbp.core.space import EuclideanSpace
 from sbp.envs.problems import from_json, make_problem, to_json
@@ -61,6 +61,25 @@ def test_empty_space_optimum_is_straight_line():
     pb = make_problem("C0", 4, 0)
     r = RRTStar(pb, seed=0, time_limit=0.5).solve()
     assert abs(r.cost - pb.c_min) < 1e-9
+
+
+def test_rrt_connect_stops_extending_at_the_deadline(monkeypatch):
+    pb = make_problem("C0", 2, 0)
+    p = RRTConnect(pb, seed=0, eta=0.01, time_limit=0.2)
+    monkeypatch.setattr(p, "_elapsed", lambda: 0.1 * pb.cc.n_motion)
+    r = p.solve()
+    assert not r.success
+    assert r.n_motion_checks == 2
+
+
+def test_informed_rrt_star_keeps_the_solution_when_sampling_misses(monkeypatch):
+    pb = make_problem("C0", 2, 0)
+    p = InformedRRTStar(pb, max_iterations=3)
+    monkeypatch.setattr(p.sampler, "sample", lambda rng, cost, *, deadline: None)
+    r = p.solve()
+    assert r.success
+    np.testing.assert_array_equal(r.path, [pb.start, pb.goal])
+    assert r.n_nodes == 1
 
 
 def test_visibility_graph_known_case():

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import math
+from time import perf_counter
 
 import numpy as np
 
@@ -25,7 +26,11 @@ def sample_unit_ball(rng: np.random.Generator, d: int, n: int | None = None) -> 
 def rotation_to_world(start: np.ndarray, goal: np.ndarray) -> np.ndarray:
     """Rotation C with C e_1 = (goal - start)/||goal - start|| (SVD construction)."""
     d = len(start)
-    a1 = (goal - start) / np.linalg.norm(goal - start)
+    offset = goal - start
+    distance = np.linalg.norm(offset)
+    if distance == 0:
+        return np.eye(d)
+    a1 = offset / distance
     M = np.outer(a1, np.eye(d)[0])
     U, _, Vt = np.linalg.svd(M)
     D = np.eye(d)
@@ -58,31 +63,47 @@ class InformedSampler:
         return np.linalg.norm(X - self.start, axis=1) + np.linalg.norm(self.goal - X, axis=1)
 
     def _ellipse_sample(self, rng, c_best: float) -> np.ndarray:
+        if c_best == self.c_min:
+            return self.start + rng.random() * (self.goal - self.start)
         r1 = c_best / 2
         ri = math.sqrt(max(c_best**2 - self.c_min**2, 0.0)) / 2
         L = np.full(self.d, ri)
         L[0] = r1
         return self.C @ (L * sample_unit_ball(rng, self.d)) + self.centre
 
-    def sample(self, rng: np.random.Generator, c_best: float) -> np.ndarray:
-        """Direct sampling of X_f intersected with the domain (uniform if c_best = inf)."""
-        if not math.isfinite(c_best):
-            return self.space.sample_uniform(rng)
-        # if the ellipsoid is larger than the box, sampling the box is cheaper
-        if informed_volume(c_best, self.c_min, self.d) >= self.space.volume:
-            return self.sample_rejection(rng, c_best)
-        for _ in range(self.max_tries):
-            x = self._ellipse_sample(rng, c_best)
-            if self.space.contains(x):
-                return x
-            self.n_rejected += 1
-        return self.space.sample_uniform(rng)
+    def sample(self, rng: np.random.Generator, c_best: float, *,
+               deadline: float = math.inf) -> np.ndarray | None:
+        """Sample X_f within the domain, or return None if no draw can be made within the limits."""
+        return self._sample(rng, c_best, deadline, reject_from_box=False)
 
-    def sample_rejection(self, rng: np.random.Generator, c_best: float) -> np.ndarray:
-        """Ablation: uniform in the box, rejected until inside X_f."""
-        for _ in range(self.max_tries * 100):
-            x = self.space.sample_uniform(rng)
-            if self.heuristic(x)[0] <= c_best:
+    def sample_rejection(self, rng: np.random.Generator, c_best: float, *,
+                         deadline: float = math.inf) -> np.ndarray | None:
+        """Ablation: use box proposals when the informed set has positive volume."""
+        return self._sample(rng, c_best, deadline, reject_from_box=True)
+
+    def _sample(self, rng: np.random.Generator, c_best: float, deadline: float, *,
+                reject_from_box: bool) -> np.ndarray | None:
+        if math.isnan(c_best) or c_best < 0:
+            raise ValueError("c_best must be nonnegative")
+        if perf_counter() >= deadline or c_best < self.c_min:
+            return None
+        if c_best == math.inf:
+            return self.space.sample_uniform(rng)
+        # A collapsed ellipsoid must be sampled as a segment, not from the box.
+        reject_from_box = c_best > self.c_min and (
+            reject_from_box or informed_volume(c_best, self.c_min, self.d) >= self.space.volume
+        )
+        tries = self.max_tries * (100 if reject_from_box else 1)
+        for _ in range(tries):
+            if perf_counter() >= deadline:
+                return None
+            if reject_from_box:
+                x = self.space.sample_uniform(rng)
+                accepted = self.heuristic(x)[0] <= c_best
+            else:
+                x = self._ellipse_sample(rng, c_best)
+                accepted = self.space.contains(x)
+            if accepted:
                 return x
             self.n_rejected += 1
-        return self.space.sample_uniform(rng)
+        return None

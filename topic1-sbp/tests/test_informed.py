@@ -1,9 +1,11 @@
 import math
 
 import numpy as np
+import pytest
 from scipy import stats
 
 from sbp.core.space import EuclideanSpace
+from sbp.sampling import informed
 from sbp.sampling.informed import (InformedSampler, informed_volume, rotation_to_world,
                                    sample_unit_ball)
 
@@ -60,3 +62,39 @@ def test_infinite_cost_gives_uniform():
     smp = InformedSampler(space, np.array([0.1, 0.5]), np.array([0.9, 0.5]))
     x = smp.sample(rng, math.inf)
     assert space.contains(x)
+
+
+@pytest.mark.parametrize("method, cost, seed, misses", [
+    ("sample", 1.0, 0, 1),
+    ("sample_rejection", 0.801, 3, 100),
+])
+def test_exhausted_informed_sampling_returns_no_sample(method, cost, seed, misses):
+    space = EuclideanSpace(np.zeros(2), np.ones(2))
+    smp = InformedSampler(space, [0.1, 0.0], [0.9, 0.0], max_tries=1)
+    assert getattr(smp, method)(np.random.default_rng(seed), cost) is None
+    assert smp.n_rejected == misses
+
+
+def test_rejection_sampling_stops_at_the_deadline(monkeypatch):
+    space = EuclideanSpace(np.zeros(2), np.ones(2))
+    smp = InformedSampler(space, [0.1, 0.0], [0.9, 0.0])
+    monkeypatch.setattr(space, "sample_uniform", lambda rng: np.array([0.5, 1.0]))
+    monkeypatch.setattr(informed, "perf_counter", lambda: float(smp.n_rejected))
+    assert smp.sample_rejection(np.random.default_rng(0), 1.0, deadline=1.0) is None
+    assert smp.n_rejected == 1
+
+
+def test_minimum_cost_rejection_sampling_draws_on_the_segment():
+    space = EuclideanSpace(np.zeros(2), np.ones(2))
+    smp = InformedSampler(space, [0.1, 0.0], [0.9, 0.0], max_tries=1)
+    rng = np.random.default_rng(5)
+    X = np.array([smp.sample_rejection(rng, smp.c_min) for _ in range(500)])
+    np.testing.assert_array_equal(X[:, 1], 0.0)
+    assert stats.kstest((X[:, 0] - 0.1) / 0.8, "uniform").pvalue > 0.01
+
+
+def test_coincident_endpoints_allow_a_zero_cost_sample():
+    space = EuclideanSpace(np.zeros(2), np.ones(2))
+    point = np.array([0.3, 0.4])
+    smp = InformedSampler(space, point, point)
+    np.testing.assert_array_equal(smp.sample(np.random.default_rng(0), 0.0), point)

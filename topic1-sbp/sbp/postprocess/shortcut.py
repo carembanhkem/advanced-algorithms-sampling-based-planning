@@ -6,6 +6,7 @@ import numpy as np
 
 
 def shortcut(path: np.ndarray, cc) -> np.ndarray:
+    """Remove waypoints from an already collision-free path without moving its endpoints."""
     path = np.asarray(path)
     if len(path) <= 2:
         return path.copy()
