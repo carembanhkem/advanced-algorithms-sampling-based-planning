@@ -1,0 +1,44 @@
+# File owners, as in docs/PLAN_7DAYS.md §1. The last matching line wins.
+# Tan (Nguyen Nhat Tan) owns everything not listed under Hong below.
+*                                              @carembanhkem
+
+# Hong (Hoang Phi Hong): RRT family, informed sampling, experiments, analysis, results chapters
+/docs/OUTLINE.md                               @Honghoangswe47
+/docs/prompts/HONG.md                          @Honghoangswe47
+/topic1-sbp/sbp/__init__.py                    @Honghoangswe47
+/topic1-sbp/sbp/sampling/                      @Honghoangswe47
+/topic1-sbp/sbp/planners/                      @Honghoangswe47
+/topic1-sbp/sbp/postprocess/                   @Honghoangswe47
+/topic1-sbp/examples/                          @Honghoangswe47
+/topic1-sbp/experiments/__init__.py            @Honghoangswe47
+/topic1-sbp/experiments/run.py                 @Honghoangswe47
+/topic1-sbp/experiments/e3_informed_probability.py @Honghoangswe47
+/topic1-sbp/results/                           @Honghoangswe47
+/topic1-sbp/analysis/                          @Honghoangswe47
+/topic1-sbp/tests/test_informed.py             @Honghoangswe47
+/topic1-sbp/tests/test_planners.py             @Honghoangswe47
+/topic1-sbp/tests/test_shortcut.py             @Honghoangswe47
+/assets/make_figures_rrt.py                    @Honghoangswe47
+/assets/figures/rrt_*.png                      @Honghoangswe47
+/assets/figures/voronoi_bias.png               @Honghoangswe47
+/assets/figures/shortcut.png                   @Honghoangswe47
+/assets/figures/informed_*                     @Honghoangswe47
+/assets/figures/problem_classes.png            @Honghoangswe47
+/assets/figures/slide_cost_time_C1.png         @Honghoangswe47
+/assets/figures/demo_result.png                @Honghoangswe47
+/report/figures/rrt_*.png                      @Honghoangswe47
+/report/figures/voronoi_bias.png               @Honghoangswe47
+/report/figures/shortcut.png                   @Honghoangswe47
+/report/figures/informed_*                     @Honghoangswe47
+/report/figures/exp_*                          @Honghoangswe47
+/report/tables/                                @Honghoangswe47
+/report/chapters/ch4_rrt.tex                   @Honghoangswe47
+/report/chapters/ch5_analysis.tex              @Honghoangswe47
+/report/chapters/ch7_experiments.tex           @Honghoangswe47
+/report/chapters/ch8_extensions.tex            @Honghoangswe47
+/report/chapters/ch9_conclusion.tex            @Honghoangswe47
+/slides/make_slide_figures.py                  @Honghoangswe47
+/slides/content_hong.js                        @Honghoangswe47
+
+# Tan's kd-tree benchmark output sits inside Hong's results/ folder
+/topic1-sbp/results/E2/nn_microbench.json      @carembanhkem
