@@ -3,7 +3,7 @@
 \section{Setup}
 \paragraph{Problems.}
 We use the three classes of \Cref{ch:impl} in $[0,1]^d$ for $d=2,3,4$: C1 clutter, C2 narrow passage and C3 bug trap.
-Instance seeds 0--9 were used only for pilots and parameter choices. All reported numbers use the separate instances 100--109.
+Instance seeds 0--9 were used only for pilots and parameter choices. Timed planner runs use the separate instances 100--109 or a subset of them.
 \paragraph{Planners.}
 We compare five planners:
 \begin{itemize}[nosep]
@@ -13,161 +13,152 @@ We compare five planners:
 \item RRT$^*$;
 \item Informed RRT$^*$.
 \end{itemize}
-All use $\eta=0.2\sqrt d$. RRT and RRT$^*$ use a goal bias of $0.05$.
+All use $\eta=0.2\sqrt d$ in E1. RRT and both RRT$^*$ variants use a goal bias of $0.05$ before the first solution.
 \paragraph{Protocol.}
 \begin{itemize}[nosep]
-\item Every planner gets the same wall-clock budget: 2, 5 and 10\,s for $d=2,3,4$.
-\item Each (class, $d$, planner) cell has 50 runs: 10 instances with 5 runs each, with seeds derived from the instance and the repetition.
-\item E1 therefore has $3\times3\times5\times50=2250$ runs.
+\item E1 and E4 use wall-clock budgets of 2, 5 and 10\,s for $d=2,3,4$, respectively.
+\item Each E1 (class, $d$, planner) cell has 50 runs: 10 instances with 5 runs each, with seeds derived from the instance and the repetition.
+\item The dataset contains 2250 E1 runs, 198 fixed-iteration E2 runs, 960 E4 runs and 180 E5ref runs. All scheduled jobs returned results without infrastructure errors. E3 and E2b are separate from these timed planner runs on PC-H.
 \end{itemize}
 \paragraph{Hardware and software.}
-Intel Core i7-13700K (8 performance + 8 efficiency cores), Docker on WSL2, Python~3.12.16, NumPy~2.2.6, OMPL~2.0.3.
-Eight runs execute in parallel, so that most runs land on performance cores. The environment is stored in \texttt{results/*/env.json}.
-\paragraph{Reference cost $c^*$.}
+PC-H has an AMD Ryzen 5 5600 (6 physical cores, 12 logical CPUs) and 15.93\,GiB of host RAM.
+The Day~3 runs used 5 fixed workers in Linux Docker Engine~29.9.3 on WSL2, with 12 CPUs and 7.72\,GiB allocated to Docker, Python~3.12.16, NumPy~2.2.6 and OMPL~2.0.3.
+The host and container details are recorded in \texttt{results/run\_all.log} and \texttt{results/*/env.json}.
+\paragraph{Reference cost $c_{\mathrm{ref}}$.}
 \begin{itemize}[nosep]
-\item In 2D, $c^*$ is the exact optimum from the visibility graph.
-\item In 3D and 4D no exact solver is available. We use the best cost found by any run, including 3 reference runs of Informed RRT$^*$ per instance with a $10\times$ budget (experiment E5ref). This is an upper bound on $c^*$, so the 3D/4D gaps are lower bounds on the true gaps. Since all planners share the same reference, the ranking between planners is unaffected.
+\item In 2D, $c_{\mathrm{ref}}$ is the exact optimum $c^*$ from the visibility graph.
+\item In 3D and 4D, $c_{\mathrm{ref}}$ is the best feasible cost found for that instance in E1 or E5ref. E5ref gives Informed RRT$^*$ three runs per instance at $10\times$ the E1 budget. The reference is an upper bound on $c^*$, so each gap to it is a lower bound on the true gap. Normalisation preserves cost ordering on a single instance, but changing the references can change pooled comparisons across instances. E4 uses the same fixed references; a feasible E4 path can improve a best-known reference.
 \end{itemize}
 \paragraph{Statistics.}
-We report the median and the IQR.
-Cost--time curves plot the median of cost$/c^*$ over \emph{all} 50 runs, counting unsolved runs as $+\infty$, and are drawn only where more than half of the runs have solved.
-Pairwise claims are tested with two-sided Mann--Whitney U tests, treating unsolved runs as $+\infty$, with Holm correction over all 36 tests at $\alpha=0.05$.
+We report medians and the 25th--75th percentile interval (IQR). For time to first solution, timed-out runs are ranked last; $\infty$ in a percentile means it was not reached within budget.
+Cost--time curves plot the median of cost$/c_{\mathrm{ref}}$ over all runs in each cell, counting unsolved runs as $+\infty$, and are drawn only where more than half of the runs have solved.
+The two-sided Mann--Whitney U tests likewise rank unsolved runs last, with Holm correction over all 36 tests at $\alpha=0.05$. These tests do not model dependence between repetitions on the same instances; failure to reject is not evidence of equal performance.
 
 \section{E1: main comparison}\label{sec:e1}
 \Cref{tab:e1} lists success rates, time to first solution, final cost and collision statistics. \Cref{fig:e1ct} shows the cost--time curves, and \Cref{fig:e1st} the fraction of runs solved over time.
 
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e1_cost_time.pdf}
-\caption{E1 cost--time curves: median cost$/c^*$ over 50 runs; the dotted line marks the optimum. RRT and RRT-Connect stop at their first solution, so their curves are flat afterwards.}\label{fig:e1ct}\end{figure}
+\caption{E1 cost--time curves: median cost$/c_{\mathrm{ref}}$ over 50 runs. The dotted line marks the exact optimum in 2D and the best cost found in E1/E5ref otherwise. Each RRT or RRT-Connect run keeps its first solution; the group median can still change as other runs solve.}\label{fig:e1ct}\end{figure}
 
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e1_success_time.pdf}
 \caption{E1: fraction of the 50 runs with a solution, as a function of time.}\label{fig:e1st}\end{figure}
 
 \begin{table}[p]\centering\scriptsize\renewcommand{\arraystretch}{0.92}
-\caption{E1 summary (50 runs per row). Cost$/c^*$ is computed over successful runs. ``Motion checks'' is the median number of edge collision checks, and ``CC time share'' the median fraction of run time spent in collision checking.}\label{tab:e1}
+\caption{E1 summary (50 runs per row). Cost$/c_{\mathrm{ref}}$ is computed over successful runs. ``CC checks'' is the median count of state plus motion collision checks, and ``CC time share'' is the median fraction of run time spent in collision checking.}\label{tab:e1}
 \resizebox{\linewidth}{!}{\input{tables/e1_summary.tex}}
 \end{table}
 
 \paragraph{Success and first solutions.}
-In C1 and C3 every planner solves all 50 runs in every dimension, within milliseconds.
-The narrow passage separates the planners.
+E1 solved 2144/2250 runs (95.3\%); the remaining 106 ran to their time limits without a solution. All C1 and C3 cells solved 50/50 except RRT on C3 at $d=4$ (49/50). Their cell medians for first solution were 0.001--0.089\,s, not a bound on individual run times.
+The other 105 timeouts were in the narrow passage:
 \begin{itemize}[nosep]
-\item In C2 at $d=3$, RRT-Connect (OMPL 100\%, ours 98\%) beats RRT (92\%), RRT$^*$ (86\%) and Informed RRT$^*$ (82\%).
-\item At $d=4$ the success rates are 100\%, 94\%, 84\%, 80\% and 80\% in the same order.
-\item In C2 at $d=3$, RRT-Connect's median $t_{\mathrm{first}}$ is 0.09\,s against 0.95\,s for RRT$^*$, a significant difference ($p_{\mathrm{Holm}}<10^{-3}$, \Cref{tab:e1tests}).
+\item In C2 at $d=2$, success rates were 100\%, 100\%, 98\%, 94\% and 94\% for OMPL, our RRT-Connect, RRT, RRT$^*$ and Informed RRT$^*$, respectively.
+\item At $d=3$ they were 100\%, 96\%, 80\%, 68\% and 68\%; at $d=4$ they were 100\%, 90\%, 78\%, 62\% and 62\%.
+\item In C2 at $d=3$, our RRT-Connect's median $t_{\mathrm{first}}$ was 0.203\,s against 1.909\,s for RRT$^*$ ($p_{\mathrm{Holm}}=0.0008$, \Cref{tab:e1tests}).
 \end{itemize}
-This is the expected price of asymptotic optimality: RRT$^*$ spends $O(\log n)$ collision checks per iteration on choose-parent and rewiring, while RRT-Connect greedily runs \textsc{Connect} from both ends.
-Informed RRT$^*$ and RRT$^*$ have \emph{identical} first-solution times in every cell ($p_{\mathrm{Holm}}=1$), because they are the same algorithm until the first solution.
+Unlike RRT-Connect's greedy bidirectional search, RRT$^*$ spends work on choosing parents and rewiring. Neither RRT$^*$ variant has started informed sampling or pruning before finding its first solution. No first-solution comparison between the two variants was significant ($p_{\mathrm{Holm}}=1$ in all nine cells), but their measured times were not identical.
 
 \paragraph{Our RRT-Connect vs.\ OMPL.}
-With the same collision checker and step size, the two implementations do not differ significantly in $t_{\mathrm{first}}$ in 8 of the 9 cells.
-The exception is C2 at $d=4$, where OMPL is faster (median 0.24 vs.\ 0.84\,s, $p_{\mathrm{Holm}}=0.046$) and solves 50/50 runs against our 47/50.
-OMPL performs its tree operations in C++, so it spends 83\% of its run time inside our Python collision callbacks, against 58\% for our version.
+With the same collision checker and step range, OMPL was faster in two significant $t_{\mathrm{first}}$ comparisons: C1 at $d=4$ (0.002 vs.\ 0.004\,s, $p_{\mathrm{Holm}}=0.0220$) and C2 at $d=4$ (0.462 vs.\ 1.637\,s, $p_{\mathrm{Holm}}=0.0353$). In the latter case OMPL solved 50/50 runs against our 45/50. No significant difference was detected in the other seven cells.
+OMPL uses C++ for the search and calls our Python collision checker. Its pooled median share of time in the checker was 83\%, against 56\% for our RRT-Connect.
 
 \paragraph{Solution quality.}
-This is where the planners differ sharply (\Cref{tab:gap}).
+Median final gaps over successful runs differ sharply (\Cref{tab:gap}).
 \begin{itemize}[nosep]
-\item The non-optimal planners return paths 31--206\% longer than $c^*$, and their gap grows with $d$.
-\item RRT$^*$ ends within 0.7--1.9\% of $c^*$ in 2D, but within 5.6--5.9\% in 3D and 11.8--19.8\% in 4D.
-\item Informed RRT$^*$ ends within 0.1--1.5\% in 2D, 0.2--2.8\% in 3D and 0.2--4.7\% in 4D.
+\item The three first-solution planners' median gaps to $c_{\mathrm{ref}}$ range from 30.2\% to 202.9\% and increase with $d$ in these cells.
+\item RRT$^*$ has median gaps of 0.9--2.7\% to the exact optimum in 2D, and 6.1--6.4\% in 3D and 12.6--21.8\% in 4D to the best-known references.
+\item Informed RRT$^*$ has median gaps of 0.1--2.2\%, 0.2--3.2\% and 0.2--5.5\% against the respective references.
 \end{itemize}
-Informed RRT$^*$ beats RRT$^*$ significantly in all nine cells ($p_{\mathrm{Holm}}\le7.2\times10^{-5}$).
-\textbf{The advantage grows with dimension}, as \Cref{sec:pd} predicts. In C1 the median final cost$/c^*$ is
+Informed RRT$^*$ had a lower median in all nine final-cost comparisons that rank timeouts last, and the difference was significant in eight. The exception was C2 at $d=4$ (1.086 vs.\ 1.211, $p_{\mathrm{Holm}}=0.0878$; both solved 31/50).
+The reference-normalised advantage increased with dimension in C1. Its median final costs divided by $c_{\mathrm{ref}}$ were
 \begin{itemize}[nosep]
-\item 1.001 vs.\ 1.007 at $d=2$;
-\item 1.002 vs.\ 1.056 at $d=3$;
-\item 1.002 vs.\ 1.198 at $d=4$.
+\item 1.001 vs.\ 1.009 at $d=2$;
+\item 1.002 vs.\ 1.062 at $d=3$;
+\item 1.002 vs.\ 1.218 at $d=4$.
 \end{itemize}
-In \Cref{fig:e1ct} the two curves coincide until the first solution and separate once informed sampling starts.
+The curves in \Cref{fig:e1ct} show the subsequent improvement once runs have first solutions; they do not assert identical first-solution times.
 
 \begin{table}[H]\centering\scriptsize\caption{Pairwise Mann--Whitney U tests (Holm-corrected; * marks $p<0.05$).}\label{tab:e1tests}
 \resizebox{\linewidth}{!}{\input{tables/e1_tests.tex}}\end{table}
 
 \section{E2: scaling and profiling}\label{sec:e2}
 \paragraph{Planner scaling.}
-RRT$^*$ and Informed RRT$^*$ were run for a fixed $n\in\{1000,\dots,32000\}$ iterations on C1 (3 instances each), using either our kd-tree or brute force (\Cref{fig:e2}).
-The fitted log--log slopes of total time against $n$ are 1.25--1.33 (\Cref{tab:slopes}).
-That is slightly above the value of about 1.1 that $n\log n$ would give over this range.
-The extra growth comes from:
-\begin{itemize}[nosep]
-\item the expected near-set size growing like $\log n$;
-\item rewiring propagating cost changes through subtrees;
-\item the $O(\log^2n)$ amortised insertion of the logarithmic-method kd-tree.
-\end{itemize}
+Both RRT$^*$ variants ran on three C1 instances per configuration. The kd-tree ran for $n\in\{1,2,4,8,16,32\}\times10^3$ iterations and brute force up to 16\,000 (\Cref{fig:e2}).
+For RRT$^*$, the fitted log--log slopes of median total time against $n$ range from 1.20 to 1.27 (\Cref{tab:slopes}), compared with about 1.1 for $n\log n$ on these ranges.
+The fit describes this range, not an asymptotic complexity bound. Larger near sets, subtree cost updates and kd-tree insertions are all sources of work.
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e2_scaling.pdf}
 \caption{E2: RRT$^*$ total time against $n$ (log--log), and nearest-neighbour time per iteration.}\label{fig:e2}\end{figure}
 \begin{table}[H]\centering\small\caption{Log--log slope of RRT$^*$ total time against $n$.}\label{tab:slopes}\input{tables/e2_slopes.tex}\end{table}
 
-\paragraph{kd-tree vs.\ brute force: a constant-factor surprise.}
-Inside the planner, brute force was \emph{not} slower than our kd-tree up to $n=16000$.
-A NumPy linear scan is a single vectorised C loop, while our kd-tree is traversed in Python.
-The isolated micro-benchmark (\Cref{fig:nnmb}, \Cref{tab:nnmb}) shows the asymptotics clearly.
+\paragraph{kd-tree vs.\ brute force.}
+Inside RRT$^*$, brute force had lower median total time at every shared iteration count through $n=16000$ in all three dimensions.
+A NumPy linear scan is vectorised, while our kd-tree is traversed in Python.
+The separate E2b micro-benchmark on PC-T (\Cref{fig:nnmb}, \Cref{tab:nnmb}) measures query costs directly; its timings are not compared against PC-H's absolute planner times.
 \begin{itemize}[nosep]
-\item From $n=10^3$ to $10^6$, the kd-tree's nearest-query time grows only from 24 to 68\,$\mu$s ($d=2$) and from 41 to 160\,$\mu$s ($d=4$). This is logarithmic growth.
-\item Brute force grows linearly over the same range, from 9--11\,$\mu$s to 5.8--8.4\,ms.
-\item The crossover lies between 4000 and 16000 points, which is exactly the tree size our budgets produce. At $10^6$ points the kd-tree is about $50$--$90\times$ faster.
-\item The mean number of points inside $r_n$ grows from 23 to 50 ($d=2$) as $n$ grows $1000\times$. Since $\log 10^6/\log 10^3=2$, this confirms the $\Theta(\log n)$ neighbourhood size behind the complexity analysis of \Cref{sec:complexity}.
+\item From $10^3$ to $10^6$ stored points, the kd-tree's nearest-query time grows from 23 to 60\,$\mu$s in 2D and from 40 to 153\,$\mu$s in 4D. The brute-force range changes from 9--10\,$\mu$s to 5.7--8.1\,ms.
+\item For nearest queries the crossover is between the sampled sizes 4000 and 16\,000 in all three dimensions; the radius-query crossover is later in 3D and 4D. At $10^6$ points, nearest queries are about $53$--$96\times$ faster with the kd-tree. This does not determine the crossover for total planner time.
+\item In 2D the mean number of points inside $r_n$ grows from 23 to 50 as $n$ grows $1000\times$, consistent with the logarithmic neighbourhood growth discussed in \Cref{sec:complexity}.
 \end{itemize}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e2_nn_microbench.pdf}
-\caption{Nearest-neighbour micro-benchmark (2000 queries per point, incremental build).}\label{fig:nnmb}\end{figure}
+\caption{PC-T micro-benchmark: 2000 queries of each type per configuration after an incremental build on uniform points.}\label{fig:nnmb}\end{figure}
 \begin{table}[H]\centering\small\caption{Nearest-query time [$\mu$s] by number of stored points.}\label{tab:nnmb}\input{tables/e2_nn_microbench.tex}\end{table}
 
 \paragraph{Where the time goes.}
-\Cref{fig:prof} and \Cref{tab:prof} break down runs of $n=32000$ iterations.
+\Cref{fig:prof} and \Cref{tab:prof} break down the kd-tree runs of $n=32000$ iterations.
 \begin{itemize}[nosep]
 \item Collision checking takes 12--33\% of the run time.
-\item Nearest-neighbour work (nearest plus radius queries) is the largest share, 41--68\%.
+\item Nearest-neighbour work (nearest plus radius queries) is the largest share, about 42--68\% before rounding the individual components.
 \item Choose-parent, rewire and bookkeeping take most of the rest.
 \end{itemize}
-Across all E1 runs, the median collision-checking share is 21\% for RRT$^*$, 23\% for Informed RRT$^*$, about 60\% for RRT and RRT-Connect, and 83\% for OMPL.
-So in our setting, with cheap box obstacles and a Python implementation, the asymptotically optimal planners are dominated by neighbourhood bookkeeping, not by collision checking.
-For a 7-DoF arm with mesh collision checking the balance shifts strongly towards collision checking. That is the observation that motivates VAMP and FCIT$^*$ (\Cref{ch:ext}).
+Across all E1 runs, the median collision-checking share is 24\% for RRT$^*$, 27\% for Informed RRT$^*$, 58\% for RRT, 56\% for our RRT-Connect and 83\% for OMPL.
+Neighbour queries took more time than collision checking for both variants in the E2 profiles. This is a result for our Python implementation and box obstacles, not a profile of arm planning with mesh collision checking (\Cref{ch:ext}).
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e2_profile.pdf}
-\caption{Share of run time per phase ($n=32000$ iterations, C1, median of 3 runs).}\label{fig:prof}\end{figure}
-\begin{table}[H]\centering\scriptsize\caption{Profile shares (same data as \Cref{fig:prof}).}\label{tab:prof}\resizebox{\linewidth}{!}{\input{tables/e2_profile.tex}}\end{table}
+\caption{Run-time shares for the kd-tree ($n=32000$ iterations, C1): per-phase medians of three runs, normalised to sum to 100\%.}\label{fig:prof}\end{figure}
+\begin{table}[H]\centering\scriptsize\caption{Profile shares (same data as \Cref{fig:prof}; components rounded individually).}\label{tab:prof}\resizebox{\linewidth}{!}{\input{tables/e2_profile.tex}}\end{table}
 
 \section{E3: probability of sampling the informed set}\label{sec:e3}
 For $d=2,\dots,10$ and $\cbest/\cmin\in\{1.5,1.2,1.05\}$ we compare the closed form of \Cref{sec:pd} with $10^6$ uniform samples in $[-1,1]^d$ (\Cref{fig:e3}).
 \begin{itemize}[nosep]
-\item Wherever Monte Carlo has enough hits, the two agree within its 95\% interval. One cell is a $2.8\sigma$ outlier ($d=5$, ratio 1.05, with 78 hits against 57 expected); among 27 correlated comparisons this is consistent with chance.
-\item From $d=7$ on, $10^6$ samples produce \emph{zero} hits for ratio 1.05. The analytic value there is $3.3\times10^{-7}$, and at $d=10$ it is $9\times10^{-11}$.
+\item Of the 21 cells with hits, the analytic value falls within the pointwise 95\% binomial interval in 19. The exceptions are $d=2$, ratio 1.5 (330\,287 hits vs.\ about 329\,288 expected), and $d=5$, ratio 1.05 (78 vs.\ about 57). The ratios reuse the same draws within a dimension, so these are not independent comparisons.
+\item From $d=7$ on, $10^6$ samples produce \emph{zero} hits for ratio 1.05. The analytic probability falls from $3.3\times10^{-7}$ at $d=7$ to $9.0\times10^{-11}$ at $d=10$; zero hits do not imply zero probability.
 \end{itemize}
-Even estimating the probability by sampling becomes infeasible, let alone planning with rejection sampling.
+These probabilities explain why uniform rejection sampling can spend most of its time on unsuccessful draws when the informed set is small.
 \begin{figure}[H]\centering\includegraphics[width=.7\linewidth]{exp_e3_probability.pdf}
-\caption{E3: analytic $P(d)$ (lines) vs.\ Monte Carlo with 95\% intervals (points; omitted where there are no hits).}\label{fig:e3}\end{figure}
+\caption{E3: analytic $P(d)$ (lines) vs.\ Monte Carlo estimates with pointwise exact 95\% binomial intervals (points; zero hits are omitted on the log scale).}\label{fig:e3}\end{figure}
 
 \section{E4: ablations}\label{sec:e4}
-Each variant changes one design choice of Informed RRT$^*$. It is run on C1 and C2 at $d=2$ and $4$, with 5 instances $\times$ 4 runs = 20 runs per cell (\Cref{tab:e4}, \Cref{fig:e4}).
-\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}\caption{E4: median final cost$/c^*$ and median $t_{\mathrm{first}}$ [s] (20 runs per cell).}\label{tab:e4}\resizebox{\linewidth}{!}{\input{tables/e4_ablation.tex}}\end{table}
+The default and 11 variants run on C1 and C2 at $d=2$ and $4$, with 5 instances $\times$ 4 runs = 20 runs per cell (\Cref{tab:e4}, \Cref{fig:e4}). Of the 960 runs, 872 solved and 88 timed out. Most variants change one setting; variant (a) switches to RRT$^*$, which uses uniform sampling and disables pruning.
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}\caption{E4: median final cost$/c_{\mathrm{ref}}$ and median $t_{\mathrm{first}}$ [s] over all 20 runs per cell, ranking timeouts last.}\label{tab:e4}\resizebox{\linewidth}{!}{\input{tables/e4_ablation.tex}}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e4_ablation.pdf}
-\caption{E4 cost--time curves, grouped by design decision.}\label{fig:e4}\end{figure}
+\caption{E4 median cost--time curves, grouped by design decision. Dotted lines mark the reference cost.}\label{fig:e4}\end{figure}
 \begin{description}[nosep]
-\item[(a) Informed vs.\ uniform sampling.] This is the decisive choice in 4D: 1.002 vs.\ 1.172 in C1 and 1.041 vs.\ 1.163 in C2. In 2D the difference is small (1.001 vs.\ 1.006).
-\item[(b) Direct vs.\ rejection sampling.] At $d\le4$ rejection is only slightly worse (1.006 vs.\ 1.002 in C1, $d=4$). By E3, $1/P(d)$ is still only in the hundreds to thousands here. The gap would grow without bound in higher $d$.
-\item[(c) Pruning.] Pruning has a negligible effect on cost at these tree sizes (1.041 vs.\ 1.052 in C2, $d=4$). Its main benefit is a smaller tree, with a median of 4.9k nodes instead of 22k in C1 at $d=4$ in E1.
-\item[(d) Radius constant.] $\gamma=0.5\times$ the bound violates the condition for asymptotic optimality and \emph{fails to converge} in 4D: the median cost is 2.15 in C1 and 1.66 in C2. Larger constants ($2\times$, $4\times$) converge but make iterations more expensive (1.074 vs.\ 1.041 in C2, $d=4$). Practice matches theory: the bound on $\gamma$ is not just a proof artefact.
-\item[(e) $k$-nearest.] With $k_n=\lceil e(1+1/d)\log n\rceil$, convergence is slower in 4D (1.048 and 1.102).
-\item[(f) Step size.] A small $\eta$ ($0.25\times$) slows exploration in the narrow passage (1.204 in C2, $d=4$).
-\item[(g) Discrete collision checking] at resolution 0.01 is 2--3$\times$ slower to the first solution. It is also \emph{unsafe}: 6 of 39 successful 2D runs returned paths \emph{shorter than the exact optimum} (minimum 0.998\,$c^*$). This is only possible if the path clips obstacle corners between check points. With the exact checker, none of the 1\,187 successful 2D runs of E1 and E4 went below $c^*$, which also cross-validates the planners against the visibility-graph solver.
-\item[(h) Brute-force nearest neighbours] were \emph{better} at these budgets (1.026 vs.\ 1.041, and $t_{\mathrm{first}}$ 0.64 vs.\ 2.19\,s, in C2 at $d=4$). This is consistent with the E2 crossover. Beyond about $10^4$ nodes the kd-tree wins.
+\item[(a) Informed vs.\ uniform sampling.] The default had lower median cost in 4D: 1.002 vs.\ 1.212 in C1 and 1.071 vs.\ 1.179 in C2. The 2D differences were smaller (1.001 vs.\ 1.008 in C1 and 1.005 vs.\ 1.012 in C2).
+\item[(b) Direct vs.\ rejection sampling.] In 4D, rejection was slightly worse in C1 (1.011 vs.\ 1.002) but slightly better in C2 (1.064 vs.\ 1.071). These are finite-budget comparisons; E3 shows the potential cost of rejection as the acceptance probability drops, not a measured high-dimensional planner gap.
+\item[(c) Pruning.] Removing pruning changed the 4D C2 median cost from 1.071 to 1.073. In 4D C1, the median final tree contained about 2910 nodes with pruning and 4053 without, with the same median cost to three decimals.
+\item[(d) Radius constant.] Halving the default $\gamma=1.1\gamma^*$ gives $0.55\gamma^*$, below the sufficient bound. It worsened median 4D costs to 2.195 in C1 and 1.763 in C2; this does not establish asymptotic failure. Doubling or quadrupling the default gave 1.101 vs.\ 1.071 in 4D C2, and both delayed the median first solution there.
+\item[(e) $k$-nearest.] With $k_n=\lceil e(1+1/d)\log n\rceil$, median final cost was worse in 4D: 1.050 in C1 and 1.119 in C2, compared with 1.002 and 1.071 at the default radius.
+\item[(f) Step size.] In 4D C2, quartering $\eta$ improved success from 13/20 to 15/20 and the median first-solution time from 3.726 to 2.558\,s, but worsened the median final cost from 1.071 to 1.383.
+\item[(g) Discrete collision checking.] At resolution 0.01 the median first-solution time was $1.3$--$3.0\times$ the default across the four cells. Two of the 39 successful 2D runs reported costs below the exact optimum (minimum $0.9995\,c^*$), showing that these paths were not valid under exact collision checking. None of the 1174 successful 2D runs using the exact checker in E1 and E4 did so.
+\item[(h) Brute-force nearest neighbours.] In 4D C2 it improved success from 13/20 to 17/20, median final cost from 1.071 to 1.032 and median $t_{\mathrm{first}}$ from 3.726 to 1.368\,s. E2's small-size planner timings are consistent with this result; the isolated query crossover is not a total-time threshold.
 \end{description}
 
 \section{E5: optimality gap}\label{sec:e5}
-\Cref{tab:gap} gives the relative gap $(c-c^*)/c^*$ of the solutions at the end of the budget. \Cref{fig:gap} shows its distribution in 2D, where $c^*$ is exact.
-\begin{table}[H]\centering\scriptsize\caption{E5: median (IQR) gap at the end of the budget, over successful runs. 2D: exact $c^*$. 3D/4D: best known cost, so the gaps are lower bounds.}\label{tab:gap}\resizebox{\linewidth}{!}{\input{tables/e5_gap.tex}}\end{table}
+\Cref{tab:gap} gives the relative gap $(c-c_{\mathrm{ref}})/c_{\mathrm{ref}}$ for successful E1 runs at the end of the budget. \Cref{fig:gap} shows its distribution in 2D, where $c_{\mathrm{ref}}=c^*$.
+\begin{table}[H]\centering\scriptsize\caption{E5: median (IQR) gap at the end of the budget, over successful E1 runs. 2D: exact optimum. 3D/4D: best cost found in E1/E5ref, so the reported gaps are lower bounds on the true gaps.}\label{tab:gap}\resizebox{\linewidth}{!}{\input{tables/e5_gap.tex}}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{exp_e5_gap_2d.pdf}
 \caption{E5: distribution of the 2D gap to the exact optimum (log scale).}\label{fig:gap}\end{figure}
 
 \section{Discussion and threats to validity}
 \begin{itemize}
-\item \textbf{The theory is confirmed.}
+\item \textbf{Finite-budget evidence.}
 \begin{itemize}[nosep]
-\item Probabilistically complete planners stop improving; asymptotically optimal ones keep improving.
-\item Informed sampling does not change first-solution time but accelerates convergence, increasingly with $d$.
-\item Too small a radius constant breaks convergence.
-\item The informed-set probability follows the closed form.
+\item The first-solution planners stop when they find a path; both RRT$^*$ variants continue improving paths within budget.
+\item The informed variant usually improves final cost, with no detected first-solution timing difference relative to RRT$^*$. The 4D narrow-passage comparison does not establish a significant final-cost difference.
+\item A smaller radius constant worsened the observed 4D final costs, without testing the asymptotic guarantee.
+\item E3 shows how quickly the informed set becomes hard to hit with uniform draws.
 \end{itemize}
-\item \textbf{Language.} Our planners are Python while OMPL is C++. Absolute times favour OMPL, which is why we also report collision-check counts and give OMPL our own checker. Comparisons among our four planners are like-for-like.
-\item \textbf{Timing noise.} Eight parallel workers on a hybrid CPU add variance. The rank-based tests over 50 runs absorb it, but small $t_{\mathrm{first}}$ differences (milliseconds) should not be over-interpreted.
+\item \textbf{Language.} Our planners are Python while OMPL is C++. Differences include implementation overhead, even with a shared collision checker. The OMPL wrapper records solve return time as $t_{\mathrm{first}}$ on successful runs.
+\item \textbf{Timing noise.} Five parallel workers share PC-H. The rank tests do not eliminate timing noise or dependence within an instance. Wall-clock results from other hardware are not directly comparable.
 \item \textbf{Problem generators.} The C2 hole widths were chosen on tuning instances to make the problems hard but solvable. Other widths change the success rates (\Cref{ch:impl}).
 \item \textbf{Reference costs in 3D/4D} are best-known values, not exact optima.
 \end{itemize}

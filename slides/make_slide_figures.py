@@ -1,6 +1,6 @@
-"""Figures used only by the slides: the three problem classes and a PNG copy of the demo result.
+"""Figures used only by the slides: problem classes, C1 cost-time curves and the demo result.
 
-    python slides/make_slide_figures.py   -> assets/figures/problem_classes.png, demo_result.png
+    python slides/make_slide_figures.py   # writes the three PNGs to assets/figures/
 """
 import json
 import shutil
@@ -40,9 +40,8 @@ def problem_classes():
 
 
 def cost_time():
-    """Median cost / c* over time for one class at d = 2, 3, 4, sized for a slide."""
+    """Median cost / reference over time for C1 at d = 2, 3, 4, sized for a slide."""
     import sys
-    import math
     import numpy as np
     from collections import defaultdict
     sys.path.insert(0, str(ROOT / "topic1-sbp" / "analysis"))
@@ -56,7 +55,7 @@ def cost_time():
     for cls in ["C1"]:
         fig, axes = plt.subplots(1, 3, figsize=(10.5, 5.6), sharey=True)
         for ax, d in zip(axes, A.DIMS):
-            grid = np.logspace(-3, math.log10(A.BUDGET[d]), 80)
+            grid = np.geomspace(1e-3, A.BUDGET[d], 80)
             for pl in A.PLANNERS:
                 rs = groups[(cls, d, pl)]
                 M = np.array([[A.cost_at(r["log"], t) / ref[(cls, d, r["inst"])]["cost"] for t in grid] for r in rs])
@@ -65,10 +64,10 @@ def cost_time():
                 ax.plot(grid, med, color=A.COLOR[pl], lw=3.2 if "Informed" in pl else 2.2, label=A.LABEL[pl])
             ax.set_xscale("log")
             ax.axhline(1, color="0.6", lw=1, ls=":")
-            ax.set_ylim(0.95, 2.6 if cls == "C1" else 3.2)
             ax.set_title(f"d = {d}", color=NAVY, fontsize=16)
             ax.set_xlabel("time [s]")
-        axes[0].set_ylabel("median cost / $c^*$")
+        axes[0].set_ylim(bottom=0.98)
+        axes[0].set_ylabel(r"median cost / $c_{\mathrm{ref}}$")
         h, l = axes[0].get_legend_handles_labels()
         fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=13)
         fig.tight_layout(rect=(0, 0.12, 1, 1))

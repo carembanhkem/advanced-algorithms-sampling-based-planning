@@ -1,6 +1,7 @@
 """Turn results/*/runs.jsonl into the report's figures (PDF) and tables (LaTeX).
 
     python analysis/analyze.py            # writes ../report/figures/exp_*.pdf, ../report/tables/*.tex
+    python analysis/analyze.py --nn-microbench PATH  # use a separate read-only E2b input
 
 Statistics: median and IQR; cost-time curves use the median over *all* runs with
 unsolved runs counted as +inf (drawn only where > 50 % of runs have a solution);
@@ -8,6 +9,7 @@ pairwise claims use two-sided Mann-Whitney U tests with Holm correction.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -23,6 +25,7 @@ from matplotlib.ticker import NullFormatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from experiments.e3_informed_probability import N as E3_DRAWS  # noqa: E402
 from sbp.baselines.visibility_graph import shortest_path_2d  # noqa: E402
 from sbp.envs import problems  # noqa: E402
 
@@ -62,7 +65,15 @@ def med_iqr(v):
     v = np.asarray(v, float)
     if len(v) == 0:
         return math.nan, math.nan, math.nan
-    q1, m, q3 = np.percentile(v, [25, 50, 75])
+    if np.any(np.isposinf(v)):
+        finite = np.sort(v[v != math.inf])
+        if not finite.size:
+            return math.inf, math.inf, math.inf
+        # Do not interpolate between a finite time and a censored observation.
+        ranks = (len(v) - 1) * np.array([0.25, 0.5, 0.75])
+        q1, m, q3 = np.interp(ranks, np.arange(len(finite)), finite, right=math.inf)
+    else:
+        q1, m, q3 = np.percentile(v, [25, 50, 75])
     return m, q1, q3
 
 
@@ -90,7 +101,7 @@ def holm(pvals):
 
 # ---------------------------------------------------------------- reference costs
 def reference_costs(e1, e5):
-    """c* per instance: exact (visibility graph) in 2D, best known cost in 3D/4D."""
+    """Reference per instance: exact (visibility graph) in 2D, best of E1/E5ref in 3D/4D."""
     ref = {}
     cache = RES / "reference_costs.json"
     if cache.exists():
@@ -130,7 +141,7 @@ def e1_tables_and_figures(e1, ref):
 
     # ---- table: success, t_first, final cost (normalised), collision share
     lines = [r"\begin{tabular}{llrrrrr}", r"\toprule",
-             r"Class & Planner & Success & $t_{\mathrm{first}}$ [s] median (IQR) & cost / $c^*$ median (IQR) & motion checks & CC time share\\",
+             r"Class & Planner & Success & $t_{\mathrm{first}}$ [s] median (IQR) & cost / $c_{\mathrm{ref}}$ median (IQR) & CC checks & CC time share\\",
              r"\midrule"]
     summary = {}
     for cls in CLASSES:
@@ -160,7 +171,7 @@ def e1_tables_and_figures(e1, ref):
     for i, cls in enumerate(CLASSES):
         for j, d in enumerate(DIMS):
             ax = axes[i, j]
-            grid = np.logspace(-3, math.log10(BUDGET[d]), 80)
+            grid = np.geomspace(1e-3, BUDGET[d], 80)
             for pl in PLANNERS:
                 rs = groups.get((cls, d, pl), [])
                 if not rs:
@@ -175,12 +186,10 @@ def e1_tables_and_figures(e1, ref):
             ax.set_title(f"{CLASS_NAME[cls]}, d={d}")
             ax.axhline(1, color="0.6", lw=0.6, ls=":")
             if j == 0:
-                ax.set_ylabel("median cost / $c^*$")
+                ax.set_ylabel(r"median cost / $c_{\mathrm{ref}}$")
             if i == 2:
                 ax.set_xlabel("time [s]")
-            ax.set_ylim(0.98, None)
-            top = ax.get_ylim()[1]
-            ax.set_ylim(0.98, min(top, 2.5))
+            ax.set_ylim(bottom=0.98)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=5, frameon=False)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
@@ -191,7 +200,7 @@ def e1_tables_and_figures(e1, ref):
     for i, cls in enumerate(CLASSES):
         for j, d in enumerate(DIMS):
             ax = axes[i, j]
-            grid = np.logspace(-4, math.log10(BUDGET[d]), 120)
+            grid = np.geomspace(1e-4, BUDGET[d], 120)
             for pl in PLANNERS:
                 rs = groups.get((cls, d, pl), [])
                 if not rs:
@@ -239,7 +248,7 @@ def e1_tables_and_figures(e1, ref):
              r"Class, $d$ & Comparison & Metric & median A & median B & $p_{\mathrm{Holm}}$ & \\", r"\midrule"]
     for t in tests:
         sig = "*" if t["p_holm"] < 0.05 else ""
-        unit = "cost/$c^*$" if t["metric"] == "cost" else "$t_{\\mathrm{first}}$"
+        unit = r"cost/$c_{\mathrm{ref}}$" if t["metric"] == "cost" else r"$t_{\mathrm{first}}$"
         lines.append(f"{t['cls']}, {t['d']} & {LABEL[t['a']]} vs {LABEL[t['b']]} & {unit} & "
                      f"{fmt(t['med_a'])} & {fmt(t['med_b'])} & {fmt(t['p_holm'], 4)} & {sig}\\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -254,7 +263,7 @@ def e1_tables_and_figures(e1, ref):
 def e5_gap(e1, ref):
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6), sharey=True)
     lines = [r"\begin{tabular}{llrrr}", r"\toprule",
-             r"Class & Planner & gap $d=2$ (exact $c^*$) & gap $d=3$ & gap $d=4$\\", r"\midrule"]
+             r"Class & Planner & gap $d=2$ (exact) & gap $d=3$ (best found) & gap $d=4$ (best found)\\", r"\midrule"]
     for i, cls in enumerate(CLASSES):
         ax = axes[i]
         data, labels, cols = [], [], []
@@ -351,40 +360,6 @@ def e2_scaling(e2):
     lines_p += [r"\bottomrule", r"\end{tabular}"]
     (TAB / "e2_profile.tex").write_text("\n".join(lines_p))
 
-    # NN micro-benchmark (E2b)
-    mb = RES / "E2" / "nn_microbench.json"
-    if mb.exists():
-        rows_mb = json.loads(mb.read_text())
-        fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5))
-        for d, ls in zip(DIMS, ["-", "--", ":"]):
-            for nn, col in [("kdtree", "#0B3C49"), ("brute", "#C8553D")]:
-                rr = [r for r in rows_mb if r["d"] == d and r["nn"] == nn]
-                ns = [r["n"] for r in rr]
-                axes[0].loglog(ns, [r["nearest_us"] for r in rr], ls=ls, color=col, marker="o", ms=3,
-                               label=f"{'kd-tree' if nn == 'kdtree' else 'brute'}, d={d}")
-                axes[1].loglog(ns, [r["radius_us"] for r in rr], ls=ls, color=col, marker="o", ms=3)
-            rr = [r for r in rows_mb if r["d"] == d and r["nn"] == "kdtree"]
-            axes[2].semilogx([r["n"] for r in rr], [r["mean_k"] for r in rr], ls=ls, color="#2E7F86",
-                             marker="o", ms=3, label=f"d={d}")
-        axes[0].set_title("nearest query"); axes[1].set_title("radius query ($r_n$)")
-        axes[2].set_title("points within $r_n$")
-        for ax in axes:
-            ax.set_xlabel("stored points $n$")
-        axes[0].set_ylabel(r"time per query [$\mu$s]"); axes[2].set_ylabel("mean count")
-        axes[0].legend(fontsize=5.5, ncol=2); axes[2].legend(fontsize=6)
-        fig.tight_layout(); fig.savefig(FIG / "exp_e2_nn_microbench.pdf"); plt.close(fig)
-        lines_m = [r"\begin{tabular}{rrrrrrr}", r"\toprule",
-                   r"$n$ & \multicolumn{2}{c}{$d=2$} & \multicolumn{2}{c}{$d=3$} & \multicolumn{2}{c}{$d=4$}\\",
-                   r" & kd-tree & brute & kd-tree & brute & kd-tree & brute\\", r"\midrule"]
-        for n in sorted({r["n"] for r in rows_mb}):
-            cells = []
-            for d in DIMS:
-                for nn in ["kdtree", "brute"]:
-                    v = next(r["nearest_us"] for r in rows_mb if r["d"] == d and r["n"] == n and r["nn"] == nn)
-                    cells.append(f"{v:.0f}")
-            lines_m.append(f"{n:,} & " + " & ".join(cells) + r"\\")
-        lines_m += [r"\bottomrule", r"\end{tabular}"]
-        (TAB / "e2_nn_microbench.tex").write_text("\n".join(lines_m))
     lines = [r"\begin{tabular}{lrrr}", r"\toprule", r"NN structure & $d=2$ & $d=3$ & $d=4$\\", r"\midrule"]
     for nn in ["kdtree", "brute"]:
         lines.append(f"{'kd-tree' if nn == 'kdtree' else 'brute force'} & " +
@@ -392,6 +367,42 @@ def e2_scaling(e2):
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TAB / "e2_slopes.tex").write_text("\n".join(lines))
     return slopes
+
+
+def e2_microbench(rows_mb):
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.7))
+    for d, ls in zip(DIMS, ["-", "--", ":"]):
+        for nn, col in [("kdtree", "#0B3C49"), ("brute", "#C8553D")]:
+            rr = [r for r in rows_mb if r["d"] == d and r["nn"] == nn]
+            ns = [r["n"] for r in rr]
+            axes[0].loglog(ns, [r["nearest_us"] for r in rr], ls=ls, color=col, marker="o", ms=3,
+                           label=f"{'kd-tree' if nn == 'kdtree' else 'brute'}, d={d}")
+            axes[1].loglog(ns, [r["radius_us"] for r in rr], ls=ls, color=col, marker="o", ms=3)
+        rr = [r for r in rows_mb if r["d"] == d and r["nn"] == "kdtree"]
+        axes[2].semilogx([r["n"] for r in rr], [r["mean_k"] for r in rr], ls=ls, color="#2E7F86",
+                         marker="o", ms=3, label=f"d={d}")
+    axes[0].set_title("nearest query"); axes[1].set_title("radius query ($r_n$)")
+    axes[2].set_title("points within $r_n$")
+    for ax in axes:
+        ax.set_xlabel("stored points $n$")
+    axes[0].set_ylabel(r"time per query [$\mu$s]"); axes[2].set_ylabel("mean count")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=6, fontsize=6, frameon=False)
+    axes[2].legend(fontsize=6)
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.savefig(FIG / "exp_e2_nn_microbench.pdf"); plt.close(fig)
+    lines = [r"\begin{tabular}{rrrrrrr}", r"\toprule",
+             r"$n$ & \multicolumn{2}{c}{$d=2$} & \multicolumn{2}{c}{$d=3$} & \multicolumn{2}{c}{$d=4$}\\",
+             r" & kd-tree & brute & kd-tree & brute & kd-tree & brute\\", r"\midrule"]
+    for n in sorted({r["n"] for r in rows_mb}):
+        cells = []
+        for d in DIMS:
+            for nn in ["kdtree", "brute"]:
+                v = next(r["nearest_us"] for r in rows_mb if r["d"] == d and r["n"] == n and r["nn"] == nn)
+                cells.append(f"{v:.0f}")
+        lines.append(f"{n:,} & " + " & ".join(cells) + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TAB / "e2_nn_microbench.tex").write_text("\n".join(lines))
 
 
 # ---------------------------------------------------------------- E3
@@ -405,11 +416,14 @@ def e3_plot():
         rr = [r for r in rows if r["ratio"] == ratio]
         ds = [r["d"] for r in rr]
         ax.semilogy(ds, [r["analytic"] for r in rr], color=col, label=f"analytic, $c_{{best}}/c_{{min}}$={ratio}")
-        mc = [(r["d"], r["mc"], r["mc_se"]) for r in rr if r["hits"] > 0]
-        ax.errorbar([m[0] for m in mc], [m[1] for m in mc], yerr=[1.96 * m[2] for m in mc], fmt="o",
+        mc = [r for r in rr if r["hits"] > 0]
+        ci = [stats.binomtest(r["hits"], E3_DRAWS).proportion_ci() for r in mc]
+        yerr = [[r["mc"] - c.low for r, c in zip(mc, ci)],
+                [c.high - r["mc"] for r, c in zip(mc, ci)]]
+        ax.errorbar([r["d"] for r in mc], [r["mc"] for r in mc], yerr=yerr, fmt="o",
                     ms=3, color=col, capsize=2)
-    ax.axhline(1e-6, color="0.6", lw=0.6, ls=":")
-    ax.text(2.1, 1.4e-6, "1 hit per $10^6$ samples", fontsize=7, color="0.4")
+    ax.axhline(1 / E3_DRAWS, color="0.6", lw=0.6, ls=":")
+    ax.text(2.1, 1.4 / E3_DRAWS, "1 hit per $10^6$ samples", fontsize=7, color="0.4")
     ax.set_xlabel("dimension $d$"); ax.set_ylabel("P(uniform sample in $X_{\\hat f}$)")
     ax.legend(fontsize=7, frameon=False)
     fig.tight_layout(); fig.savefig(FIG / "exp_e3_probability.pdf"); plt.close(fig)
@@ -423,7 +437,7 @@ def e4_ablation(e4, ref):
     cells = [("C1", 2), ("C1", 4), ("C2", 2), ("C2", 4)]
     lines = [r"\begin{tabular}{l" + "rr" * len(cells) + "}", r"\toprule",
              "Variant & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{c}, $d={d}$}}" for c, d in cells) + r"\\",
-             " & " + " & ".join(["cost/$c^*$ & $t_{\\mathrm{first}}$"] * len(cells)) + r"\\", r"\midrule"]
+             " & " + " & ".join([r"cost/$c_{\mathrm{ref}}$ & $t_{\mathrm{first}}$"] * len(cells)) + r"\\", r"\midrule"]
     curves = {}
     for v in variants:
         row = [v.replace("_", r"\_")]
@@ -432,7 +446,7 @@ def e4_ablation(e4, ref):
             final = [fin(r["cost"]) / ref[(cls, d, r["inst"])]["cost"] for r in rs]
             tf = [fin(r["t_first"]) for r in rs]
             row += [fmt(float(np.median(final))), fmt(float(np.median(tf)))]
-            grid = np.logspace(-3, math.log10(BUDGET[d]), 60)
+            grid = np.geomspace(1e-3, BUDGET[d], 60)
             M = np.array([[cost_at(r["log"], t) / ref[(cls, d, r["inst"])]["cost"] for t in grid] for r in rs])
             med = np.median(M, axis=0); med[np.mean(np.isfinite(M), axis=0) <= 0.5] = np.nan
             curves[(v, cls, d)] = (grid, med)
@@ -444,7 +458,7 @@ def e4_ablation(e4, ref):
               "radius": ["Informed RRT* (default)", "(d) gamma x0.5", "(d) gamma x2", "(d) gamma x4", "(e) k-nearest"],
               "step / CC / NN": ["Informed RRT* (default)", "(f) eta x0.25", "(f) eta x0.5",
                                  "(g) discrete CC (res 0.01)", "(h) brute-force NN"]}
-    fig, axes = plt.subplots(3, 4, figsize=(7.2, 6.2))
+    fig, axes = plt.subplots(3, 4, figsize=(7.2, 6.2), sharey="col")
     pal = ["#0B3C49", "#C8553D", "#F2A541", "#5B8E7D", "#8A9BA8"]
     for i, (gname, vs) in enumerate(groups.items()):
         for j, (cls, d) in enumerate(cells):
@@ -455,19 +469,26 @@ def e4_ablation(e4, ref):
                     ax.plot(g, m, color=pal[k], lw=1.5 if k == 0 else 1.1, label=v)
             ax.set_xscale("log"); ax.axhline(1, color="0.6", lw=0.6, ls=":")
             ax.xaxis.set_minor_formatter(NullFormatter())
-            ax.set_ylim(0.98, 1.6 if d == 4 else 1.25)
             if i == 0:
                 ax.set_title(f"{cls}, d={d}")
             if j == 0:
-                ax.set_ylabel(f"{gname}\ncost / $c^*$")
+                ax.set_ylabel(gname + "\n" + r"cost / $c_{\mathrm{ref}}$")
             if i == 2:
                 ax.set_xlabel("time [s]")
-        axes[i, 3].legend(fontsize=5.5, loc="upper right", frameon=False)
+        axes[i, 3].legend(fontsize=5.5, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
     fig.tight_layout(); fig.savefig(FIG / "exp_e4_ablation.pdf"); plt.close(fig)
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Regenerate experiment data summaries, figures and tables.")
+    parser.add_argument("--nn-microbench", type=Path, default=RES / "E2" / "nn_microbench.json",
+                        help="path to the E2b input JSON (default: results/E2/nn_microbench.json)")
+    args = parser.parse_args()
     e1, e2, e4, e5 = load("E1"), load("E2"), load("E4"), load("E5ref")
+    if e2:
+        rows_mb = json.loads(args.nn_microbench.read_text())
+        if not rows_mb:
+            raise ValueError(f"No microbenchmark rows in {args.nn_microbench}")
     print(f"runs: E1={len(e1)} E2={len(e2)} E4={len(e4)} E5ref={len(e5)}")
     ref = reference_costs(e1, e5)
     e3_plot()
@@ -478,6 +499,7 @@ def main():
             print(k, {kk: (round(vv, 3) if isinstance(vv, float) else vv) for kk, vv in v.items()})
     if e2:
         print("E2 slopes", e2_scaling(e2))
+        e2_microbench(rows_mb)
     if e4:
         e4_ablation(e4, ref)
     print("figures ->", FIG, "\ntables ->", TAB)

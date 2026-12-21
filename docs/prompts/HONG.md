@@ -102,6 +102,45 @@ Precondition: my Day 3 PR is merged.
 Then remind me to review Tan's Day 4 PR.
 ```
 
+### Reproducing the stacked Day 4 analysis
+
+The Day 4 branch is based on Day 3 results at `60755af9c64f20a3efb792b9038baaeac368ac83`,
+whose parent is Day 2 at `9b47f19bc5cc4f814f2dd29c208d08b3e816c30d` (the E3 JSON is unchanged from there).
+The E2b table and plot use Tan's PR #3 head `68dddeb858d508b68cb22b9bde911e93652623c9`,
+blob `1af96fbea587cfc0599a6263610552627d81b350`. The Day 4 branch does **not** include Tan's
+updated JSON. Until those inputs land together, run from the Day 4 checkout root in PowerShell:
+
+```powershell
+$day3 = '60755af9c64f20a3efb792b9038baaeac368ac83'
+$tan = '68dddeb858d508b68cb22b9bde911e93652623c9'
+git fetch --no-tags origin refs/heads/hong/day3-results refs/pull/3/head
+if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the Day 4 inputs' }
+git merge-base --is-ancestor $day3 HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Use the Day 4 checkout based on the pinned Day 3 results' }
+$mb = New-TemporaryFile
+try {
+    $spec = "${tan}:topic1-sbp/results/E2/nn_microbench.json"
+    python -c "import subprocess, sys; from pathlib import Path; Path(sys.argv[2]).write_bytes(subprocess.check_output(['git', 'cat-file', 'blob', sys.argv[1]]))" $spec $mb.FullName
+    if ($LASTEXITCODE -ne 0 -or (git hash-object --no-filters -- $mb.FullName) -ne '1af96fbea587cfc0599a6263610552627d81b350') {
+        throw 'E2b input does not match the pinned blob'
+    }
+    $cache = 'topic1-sbp\results\reference_costs.json'
+    if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -ErrorAction Stop }
+    $env:SOURCE_DATE_EPOCH = git show -s --format=%ct $day3
+    python topic1-sbp\analysis\analyze.py --nn-microbench $mb.FullName
+    if ($LASTEXITCODE -ne 0) { throw 'Analysis failed' }
+    python assets\make_figures_rrt.py
+    if ($LASTEXITCODE -ne 0) { throw 'RRT illustration generation failed' }
+    python slides\make_slide_figures.py
+    if ($LASTEXITCODE -ne 0) { throw 'Slide figure generation failed' }
+} finally {
+    Remove-Item -LiteralPath $mb.FullName
+}
+```
+
+Once Day 3, Tan's E2b input and this analysis are on `main`, the default `analyze.py` invocation
+can use the checked-in inputs. Tan's report build should use that combined revision.
+
 ## Day 5 · Mon 21 Dec: chapters 4, 5, 8, 9 and my slides
 
 ```text
