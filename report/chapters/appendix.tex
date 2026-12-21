@@ -1,10 +1,10 @@
 \chapter{Team, Contributions and AI Use}
 \section{Task split}
 \begin{table}[H]\centering\begin{tabularx}{\linewidth}{p{3.2cm}XXc}\toprule Member&Code&Report / slides&\%\\\midrule
-Nguyen Nhat Tan (2470892)&state space, collision checker, tree, kd-tree, problem generators, OMPL wrapper and Docker image, visibility graph; experiments E1, E2&Ch.~2, 3, 6; \S5.1, \S5.4--5.5; slides 1--30&\todo{}\\
-Hoang Phi Hong (2570753)&RRT, RRT-Connect, RRT$^*$, informed sampler, Informed RRT$^*$, shortcutting, analysis scripts; experiments E3--E5&Ch.~4, 7; \S5.2--5.3, \S5.6--5.8; slides 31--60&\todo{}\\\bottomrule\end{tabularx}\end{table}
+Nguyen Nhat Tan (2470892)&state space, collision checker, tree, kd-tree, problem generators, OMPL wrapper and Docker image, visibility graph, PRM illustrations; kd-tree micro-benchmark (E2b)&Ch.~1, 2, 3, 6, appendix; report and deck builds; slides 1--25&\todo{}\\
+Hoang Phi Hong (2570753)&RRT, RRT-Connect, RRT$^*$, informed sampler, Informed RRT$^*$, shortcutting, demo, RRT illustrations, analysis scripts; ran experiments E1--E5 on PC-H&Ch.~4, 5, 7, 8, 9; slides 26--60&\todo{}\\\bottomrule\end{tabularx}\end{table}
 \section{Declaration of AI use}
-AI assistance (Claude) was used to draft the slide deck, transcript and report structure, and to produce illustrative figures (\texttt{assets/make\_figures.py}).
-The core planning algorithms were designed and written by the team.
-All content was reviewed by team members, who take responsibility for it.
-\todo{adjust to the actual use and to course policy}
+We used Claude (Anthropic), through Claude Code, throughout the project.
+It helped write and revise the code, tests and experiment and analysis scripts, draft and edit the report text, produce the illustrative figures, and build the slide deck and transcript. It also ran tests, builds and consistency checks on request.
+The team chose the topic scope and design decisions, ran the experiments on our own machines, reviewed every change through pull requests, checked the results against the data, and presents the work.
+We take full responsibility for all content.
