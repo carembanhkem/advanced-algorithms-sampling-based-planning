@@ -22,3 +22,5 @@ report/word/build/
 Thumbs.db
 desktop.ini
 .DS_Store
+# LaTeX build output; the submitted PDF is report/Topic1_Report.pdf
+report/main.pdf
