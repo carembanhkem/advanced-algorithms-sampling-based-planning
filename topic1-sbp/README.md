@@ -24,7 +24,7 @@ sbp/baselines/   ompl_runner.py (OMPL RRT-Connect + our checker), visibility_gra
 examples/        demo.py (one 2D problem, all four planners, saves demo.png)
 experiments/     run.py (E1, E2, E4, E5ref), e3_informed_probability.py, e2_nn_microbench.py
 analysis/        analyze.py -> ../report/figures/exp_*.pdf, ../report/tables/*.tex
-tests/           pytest suites (collision, kd-tree, informed sampler, planners, generators)
+tests/           pytest suites (collision, kd-tree, core + problem generators + 2D optimum, informed sampler, planners)
 docker/          Dockerfile + pinned requirements (Python 3.12, NumPy, SciPy, OMPL 2.0.3)
 results/         instances/*.json and one runs.jsonl per experiment
 ```
