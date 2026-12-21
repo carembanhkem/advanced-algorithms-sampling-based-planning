@@ -1,24 +1,25 @@
-\chapter{Conclusion and Limitations}\label{ch:concl}
-Sampling-based planning answers a PSPACE-hard question with probabilistic guarantees that scale with dimension.
+\chapter{Conclusion and Limitations}\label{ch:concl}\slides{59}
+Sampling-based planners avoid explicitly constructing the free space. They trade deterministic finite-time guarantees for probabilistic ones under stated assumptions.
 \begin{itemize}[nosep]
 \item PRM and PRM$^*$ amortise a roadmap over many queries.
-\item RRT and RRT-Connect find first solutions quickly.
-\item RRT$^*$ adds asymptotic optimality through rewiring.
-\item Informed RRT$^*$ and BIT$^*$ focus samples on the provably relevant prolate hyperspheroid.
+\item RRT and RRT-Connect return the first solution in our implementation.
+\item RRT$^*$ adds parent selection and rewiring to improve path cost. Informed RRT$^*$ then focuses post-solution sampling on a set containing every improving state.
+\item PRM, PRM$^*$ and BIT$^*$ are covered as background, not implemented or evaluated here.
 \end{itemize}
-The probability of sampling that set uniformly decays faster than exponentially in $d$. Informed sampling therefore matters more as $d$ grows.
+For the fixed ratios and domain in E3, the analytic hit probability falls faster than exponentially in $d$. This explains a potential benefit of focusing without proving a planner speed-up.
 
 \paragraph{Limitations.}
 \begin{itemize}[nosep]
 \item Our benchmark uses a point robot among boxes in up to four dimensions.
-\item Python constant factors differ from OMPL's C++.
-\item The Euclidean heuristic ignores obstacles, which is the gap that AIT$^*$/EIT$^*$ close.
+\item Python and OMPL's C++ search have different overheads despite sharing our collision checker.
+\item The Euclidean heuristic ignores obstacles. In 3D and 4D we have only best-known references, and the reported gaps are lower bounds on the true gaps.
+\item Repetitions share instances. The rank tests do not model that dependence, and a non-significant result is not proof of equal performance.
 \end{itemize}
 \paragraph{Empirical conclusions.}
 \begin{itemize}[nosep]
-\item On 2\,250 runs over three problem classes in $\mathbb{R}^2$--$\mathbb{R}^4$, RRT-Connect is the most reliable planner for a \emph{first} solution. It solves every narrow-passage instance where the asymptotically optimal planners solve 80--86\%. Our RRT-Connect matches OMPL's in 8 of 9 cells.
-\item Asymptotically optimal planners keep improving while the others stop. Informed RRT$^*$ beats RRT$^*$ in all nine cells, and its advantage grows with dimension: in 4D clutter the median cost is $1.002\,c^*$ against $1.198\,c^*$.
-\item The informed-set probability follows the closed form exactly; at $\cbest=1.05\,\cmin$ and $d\ge7$, a million uniform samples contain none.
-\item The radius condition is not a proof artefact: $\gamma=0.5\gamma^*$ stops converging in 4D.
-\item In Python, constant factors matter: brute-force neighbours beat our kd-tree below about $10^4$ points, while the kd-tree is $50$--$90\times$ faster at $10^6$.
+\item E1 solved 2144 of 2250 runs (95.3\%). In the 4D narrow passage, OMPL's RRT-Connect, ours, and the two RRT$^*$ variants solved 50/50, 45/50, and 31/50 each, respectively. OMPL's first-solution times differed significantly from ours in two cells (4D clutter and 4D passage), not in the other seven (\Cref{sec:e1}).
+\item Informed RRT$^*$ had a lower median final cost in all nine timeout-ranked comparisons with RRT$^*$, significantly in eight. The exception was the 4D passage ($p_{\mathrm{Holm}}=0.0878$). In 4D clutter the medians were $1.002\,c_{\mathrm{ref}}$ and $1.218\,c_{\mathrm{ref}}$, against a best-known reference, not $c^*$.
+\item In E3 the formula fell inside 19 of the 21 pointwise 95\% intervals for cells with hits. At $\cbest=1.05\,\cmin$ and $d=7,\dots,10$, the experiment observed no hits in $10^6$ draws per dimension, not zero analytic probability.
+\item E4 solved 872 of 960 runs. Halving the default radius constant to $0.55\gamma^*$ worsened the 4D medians within the 10\,s budget; this does not establish asymptotic failure.
+\item The PC-T micro-benchmark brackets the nearest-query crossover between 4000 and 16\,000 stored points; at $10^6$ points the kd-tree was $53$--$96\times$ faster. This is not a crossover for total planner time (\Cref{sec:e2}).
 \end{itemize}
