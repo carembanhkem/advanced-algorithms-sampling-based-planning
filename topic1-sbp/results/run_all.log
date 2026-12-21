@@ -1,0 +1,97 @@
+2026-12-19T20:35:38.3173696+07:00 PC-H fresh run; source=9b47f19bc5cc4f814f2dd29c208d08b3e816c30d; image=sha256:7acd6b124faf62bae24594b05d5b4d8825dce6d1bcfd675ce96a0793dbb2d4ed
+CPU=AMD Ryzen 5 5600 6-Core Processor; physical cores=6; logical CPUs=12; host RAM=15.93 GiB
+Docker Linux 29.9.3; CPUs=12; RAM=7.72 GiB; workers=5
+2026-12-19T20:35:38.3293887+07:00 START instances
+instances in /work/results/instances
+2026-12-19T20:35:49.8157980+07:00 FINISH instances
+2026-12-19T20:35:49.8216049+07:00 START E1 with 5 workers
+E1: 2250 jobs to run (0 done), 5 workers
+  50/2250  9s
+  100/2250  17s
+  150/2250  25s
+  200/2250  33s
+  250/2250  41s
+  300/2250  62s
+  350/2250  82s
+  400/2250  102s
+  450/2250  122s
+  500/2250  142s
+  550/2250  183s
+  600/2250  223s
+  650/2250  263s
+  700/2250  303s
+  750/2250  343s
+  800/2250  352s
+  850/2250  362s
+  900/2250  371s
+  950/2250  379s
+  1000/2250  388s
+  1050/2250  414s
+  1100/2250  441s
+  1150/2250  468s
+  1200/2250  494s
+  1250/2250  523s
+  1300/2250  577s
+  1350/2250  628s
+  1400/2250  685s
+  1450/2250  744s
+  1500/2250  797s
+  1550/2250  810s
+  1600/2250  818s
+  1650/2250  826s
+  1700/2250  834s
+  1750/2250  842s
+  1800/2250  863s
+  1850/2250  883s
+  1900/2250  903s
+  1950/2250  924s
+  2000/2250  944s
+  2050/2250  986s
+  2100/2250  1027s
+  2150/2250  1069s
+  2200/2250  1109s
+  2250/2250  1160s
+2026-12-19T20:55:10.8708812+07:00 FINISH E1
+2026-12-19T20:55:10.8724347+07:00 START E5ref with 5 workers
+E5ref: 180 jobs to run (0 done), 5 workers
+  50/180  701s
+  100/180  1401s
+  150/180  2101s
+  180/180  2701s
+2026-12-19T21:40:12.8708609+07:00 FINISH E5ref
+2026-12-19T21:40:12.8724788+07:00 START E4 with 5 workers
+E4: 960 jobs to run (0 done), 5 workers
+  50/960  53s
+  100/960  105s
+  150/960  173s
+  200/960  241s
+  250/960  293s
+  300/960  346s
+  350/960  414s
+  400/960  482s
+  450/960  534s
+  500/960  586s
+  550/960  655s
+  600/960  723s
+  650/960  775s
+  700/960  827s
+  750/960  895s
+  800/960  964s
+  850/960  1016s
+  900/960  1068s
+  950/960  1136s
+  960/960  1156s
+2026-12-19T21:59:29.5730333+07:00 FINISH E4
+2026-12-19T21:59:29.5746093+07:00 START E2 with 5 workers
+E2: 198 jobs to run (0 done), 5 workers
+  50/198  18s
+  100/198  53s
+  150/198  109s
+  198/198  342s
+2026-12-19T22:05:12.0618033+07:00 FINISH E2
+E1: {'total': 2250, 'solved': 2144, 'timeouts': 106, 'iteration_limit': 0, 'infrastructure_errors': 0}
+E1 overall: prior 2196/2250 (97.60%), new 2144/2250 (95.29%)
+E5ref: {'total': 180, 'solved': 180, 'timeouts': 0, 'iteration_limit': 0, 'infrastructure_errors': 0}
+E4: {'total': 960, 'solved': 872, 'timeouts': 88, 'iteration_limit': 0, 'infrastructure_errors': 0}
+E2: {'total': 198, 'solved': 198, 'timeouts': 0, 'iteration_limit': 0, 'infrastructure_errors': 0}
+2026-12-19T22:05:14.0596657+07:00 VALIDATED 180 instances, 3588 distinct jobs, and the 45-cell E1 comparison
