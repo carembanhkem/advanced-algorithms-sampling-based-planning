@@ -59,10 +59,11 @@ class RRTConnect(Planner):
         return (REACHED if np.array_equal(x_new, q) else ADVANCED), i_new
 
     def _connect(self, T: Tree, q: np.ndarray):
-        while True:
+        while self._elapsed() < self.time_limit:
             s, i = self._extend(T, q)
             if s != ADVANCED:
                 return s, i
+        return TRAPPED, -1
 
     def _run(self):
         pb = self.pb
