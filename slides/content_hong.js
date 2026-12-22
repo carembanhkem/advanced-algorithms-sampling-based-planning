@@ -147,11 +147,11 @@ module.exports = [
     bullets: [
       "Karaman & Frazzoli, 2011: rewiring enables asymptotic optimality",
       "Each node stores its cost-to-come g",
-      "Only step 4 of RRT changes: choose parent, then rewire",
+      "At insertion (step 4): choose parent, then rewire",
       "Works on the near set X_{near}: nodes within radius r_{n}",
     ],
     src: "Karaman & Frazzoli, IJRR 2011",
-    notes: "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. We revisit earlier goal connections after rewiring.",
+    notes: "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. It keeps searching after the first path and revisits earlier goal connections after rewiring.",
   },
   {
     kind: "figure-wide", part: "RRT family",
@@ -229,7 +229,7 @@ module.exports = [
     img: "informed_ellipse.png",
     caption: "The informed set shrinks as c_best improves",
     src: "Gammell et al., IROS 2014",
-    notes: "Informed RRT star samples only where improvement is possible. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is an ellipse with start and goal as foci, and it shrinks as the solution improves.",
+    notes: "After the first path, Informed RRT star samples only where improvement could occur. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is a hyperspheroid, an ellipse in two dimensions, with start and goal as foci; it shrinks as the solution improves.",
   },
   {
     kind: "formula", part: "Informed",
@@ -241,7 +241,7 @@ module.exports = [
       "Contrapositive: outside the set, x can never help",
       "With obstacles the set is a superset of the useful states",
     ],
-    notes: "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best. So x is in the informed set, and states outside can never help.",
+    notes: "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is at most that path's cost, which is strictly below c best. So x is in the informed set, and states outside can never help.",
   },
   {
     kind: "formula", part: "Informed",
