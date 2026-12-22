@@ -231,10 +231,10 @@ module.exports = [
     stats: [
       { v: "96×", l: "faster at 10^{6} points, d = 2", sub: "60 µs vs 5.7 ms per query", color: "2E7F86" },
       { v: "53×", l: "faster at 10^{6} points, d = 4", sub: "153 µs vs 8.1 ms per query", color: "0B3C49" },
-      { v: "≈16k", l: "points before it pays off", sub: "below that, brute force is faster", color: "C8553D" },
+      { v: "4k–16k", l: "points: where it starts to win", sub: "at 4k and below, brute force is faster", color: "C8553D" },
     ],
     src: "our E2 micro-benchmark · results/E2/nn_microbench.json · report ch. 7",
-    notes: "We measured our own kd-tree against brute force. At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But below about sixteen thousand points brute force wins, because the tree has overhead. The gap shrinks with dimension, exactly as the theory warns.",
+    notes: "We measured our own kd-tree against brute force. At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But up to about four thousand points brute force wins, because the tree has overhead; the crossover lies between four and sixteen thousand. The gap shrinks with dimension, exactly as the theory warns.",
   },
   {
     kind: "figure", part: "PRM",

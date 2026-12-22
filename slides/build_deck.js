@@ -152,7 +152,8 @@ function caption(g, text, x, y, w) {
 // big number + label (ML-deck style stat callout)
 function stat(g, x, y, w, s, h = 1.25) {
   const col = s.color || C.accent3;
-  g.text(rich(s.v, { fontFace: THEME.headFontFace, fontSize: s.size || 38, bold: true, color: col }), { x, y, w, h: 0.75, valign: "bottom" });
+  const lift = /_\{/.test(s.v) ? 0.14 : 0; // a subscript hangs below the baseline: keep it off the label
+  g.text(rich(s.v, { fontFace: THEME.headFontFace, fontSize: s.size || 38, bold: true, color: col }), { x, y: y - lift, w, h: 0.75, valign: "bottom" });
   g.text(rich(s.l, { fontSize: 14, bold: true, color: C.text2 }), { x, y: y + 0.78, w, h: 0.32, valign: "top" });
   if (s.sub) g.text(rich(s.sub, { fontSize: 12, color: C.accent6 }), { x, y: y + 1.08, w, h: h - 1.08, valign: "top" });
 }
@@ -356,7 +357,7 @@ const builders = {
       const x = M + i * (cw + gap), y = TOP + 0.25;
       g.at(i + 1).card(x, y, cw, ch, C.background2);
       g.text(rich(it.h, { fontSize: 18, bold: true, color: C.text2 }), { x: x + 0.3, y: y + 0.25, w: cw - 0.6, h: 0.45 });
-      g.text(rich(it.v, { fontFace: THEME.headFontFace, fontSize: 40, bold: true, color: colors[i % 4] }), { x: x + 0.3, y: y + 0.75, w: cw - 0.6, h: 0.9, valign: "middle" });
+      g.text(rich(it.v, { fontFace: THEME.headFontFace, fontSize: 40, bold: true, color: colors[i % 4] }), { x: x + 0.3, y: y + (/_\{/.test(it.v) ? 0.65 : 0.75), w: cw - 0.6, h: 0.9, valign: "middle" });
       g.text(rich(it.t, { fontSize: 15, color: C.text1 }), { x: x + 0.3, y: y + 1.7, w: cw - 0.6, h: ch - 1.85, valign: "top" });
     });
     if (s.band) {
