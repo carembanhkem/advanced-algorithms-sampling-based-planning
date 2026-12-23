@@ -5,7 +5,8 @@
     python -m experiments.run E2 | E4 | E5ref
 
 Each run appends one JSON line to results/<EXP>/runs.jsonl; finished job ids are
-skipped on restart. Environment info goes to results/<EXP>/env.json.
+skipped on restart. Environment info goes to results/<EXP>/env.json only when
+there are pending jobs. Replaying a completed experiment leaves its files intact.
 """
 from __future__ import annotations
 
@@ -171,7 +172,6 @@ def main():
         make_instances(); return
     out_dir = RESULTS / a.exp
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "env.json").write_text(json.dumps(env_info(a.workers), indent=1))
     runs = out_dir / "runs.jsonl"
     done = set()
     if runs.exists():
@@ -184,6 +184,9 @@ def main():
     if a.limit:
         jobs = jobs[: a.limit]
     print(f"{a.exp}: {len(jobs)} jobs to run ({len(done)} done), {a.workers} workers", flush=True)
+    if not jobs:
+        return
+    (out_dir / "env.json").write_text(json.dumps(env_info(a.workers), indent=1))
     t0 = time.time()
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=50) as pool, open(runs, "a") as f:
         for k, out in enumerate(pool.imap_unordered(run_job, jobs), 1):

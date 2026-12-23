@@ -1,4 +1,6 @@
+import json
 import math
+import sys
 
 import numpy as np
 import pytest
@@ -100,6 +102,28 @@ def test_seed_reproducibility():
     a = RRTStar(pb, seed=7, time_limit=60, max_iterations=800).solve()
     b = RRTStar(pb, seed=7, time_limit=60, max_iterations=800).solve()
     assert a.cost == b.cost and np.array_equal(a.path, b.path)
+
+
+def test_completed_experiment_keeps_run_provenance(tmp_path, monkeypatch):
+    from experiments import run
+
+    out = tmp_path / "E1"
+    out.mkdir()
+    run_log = "".join(json.dumps({"id": job["id"]}) + "\n" for job in run.jobs_E1())
+    env_log = '{"workers": 5}\n'
+    (out / "runs.jsonl").write_text(run_log)
+    (out / "env.json").write_text(env_log)
+
+    def unexpected_worker_pool(*args, **kwargs):
+        pytest.fail("A completed experiment must not start workers")
+
+    monkeypatch.setattr(run, "RESULTS", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run", "E1", "--workers", "8"])
+    monkeypatch.setattr(run.mp, "get_context", unexpected_worker_pool)
+    run.main()
+
+    assert (out / "env.json").read_text() == env_log
+    assert (out / "runs.jsonl").read_text() == run_log
 
 
 def test_json_roundtrip():
