@@ -25,7 +25,7 @@ topic1-sbp/
   experiments/     run.py (E1, E2, E4, E5ref), e3_informed_probability.py,
                    e2_nn_microbench.py
   analysis/        analyze.py (figures and LaTeX tables of this report)
-  tests/           84 pytest cases
+  tests/           85 pytest cases
   docker/          Dockerfile, requirements.txt
 \end{verbatim}}
 
@@ -141,7 +141,7 @@ Dijkstra on this graph gives $c^*$ in $O(V^2m+V^2\log V)$ time.
 This is correct because shortest paths among polygonal obstacles bend only at obstacle vertices, and because our boxes are open.
 
 \section{Testing and reproducibility}\label{sec:tests}
-The test suite has 84 pytest cases. All of them pass both locally and in the Docker image.
+The test suite has 85 pytest cases. All of them pass both locally and in the Docker image.
 \begin{itemize}[nosep]
 \item \textbf{Collision:} the exact test agrees with $2\cdot10^{-4}$-resolution sampling on random segments in $d=2,3,4$. In a thin-wall case the coarse discretisation misses the wall and the exact test does not. Further cases cover boundary contact, out-of-bounds states and counters.
 \item \textbf{kd-tree:} nearest, radius and $k$-NN results equal brute force for $d=2,3,4,5,7$, with duplicates and incremental growth. The bulk build is also checked. The number of blocks stays at most logarithmic. Edge cases cover an empty structure, $k=0$, $k>n$ and $r=0$.
@@ -162,6 +162,7 @@ The test suite has 84 pytest cases. All of them pass both locally and in the Doc
 \item RRT$^*$ finds the straight line in empty 4D space;
 \item a hand-computed visibility-graph case is solved exactly;
 \item runs are bit-identical for the same seed;
+\item restarting a completed experiment leaves its run log and environment record unchanged;
 \item shortcutting never lengthens a path, keeps its endpoints and keeps every segment free;
 \item RRT-Connect stops extending at its time limit, and Informed RRT$^*$ keeps its solution when a sample is skipped.
 \end{itemize}

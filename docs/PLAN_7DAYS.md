@@ -108,8 +108,8 @@ Day 3 results and Day 4 analysis must be merged **before** Tan's Day 4 PDF build
 
 ## 4. Deliverables checklist (Day 7)
 
-- [ ] `report/Topic1_Report.pdf` and `.docx`, numbers match `report/tables/`
-- [ ] `slides/Topic1_Slides.pptx`, `slides/Transcript.md/.docx`, talk ≤ 20 min, each part ≥ 5 min
+- [x] `report/Topic1_Report.pdf` and `.docx`, numbers match `report/tables/`
+- [x] `slides/Topic1_Slides.pptx`, `slides/Transcript.md/.docx`, talk ≤ 20 min, each part ≥ 5 min
 - [ ] video 15–20 min, Tan ≥ 5 min, Hong ≥ 5 min, demo visible
 - [ ] repository: all tests pass on a fresh clone, README reproduces every result, tag `v1.0`
 - [ ] commits from both accounts, one PR per person per day
