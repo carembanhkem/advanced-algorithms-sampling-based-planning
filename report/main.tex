@@ -8,6 +8,7 @@
 \usepackage{booktabs,tabularx,multirow}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \usepackage{xcolor}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 \usepackage{enumitem}
@@ -35,13 +36,10 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\slides}[1]{\marginpar{\footnotesize\textcolor{navy}{Slides #1}}}
 
-\title{\textbf{Informed and Batch Sampling-Based Motion Planning}\\[4pt]
-\large Advanced Algorithms --- Course Project, Topic 1}
-\author{Nguyen Nhat Tan (2470892) \and Hoang Phi Hong (2570753)\\ \small Ho Chi Minh City University of Technology (HCMUT)}
-\date{\today}
+\hypersetup{pdftitle={Informed and Batch Sampling-Based Motion Planning},pdfauthor={Nguyen Nhat Tan, Hoang Phi Hong}}
 
 \begin{document}
-\maketitle
+\input{cover}
 \begin{abstract}
 Sampling-based planners answer the motion-planning question, which is PSPACE-hard in general, by trading deterministic guarantees for probabilistic ones.
 This report builds the theory step by step, in the same order as our slide deck: the problem and its complexity, Probabilistic Roadmaps (PRM, PRM$^*$), Rapidly-exploring Random Trees (RRT, RRT-Connect, RRT$^*$), and the informed and batch planners Informed RRT$^*$ and BIT$^*$.

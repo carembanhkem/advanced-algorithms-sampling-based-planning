@@ -41,7 +41,7 @@ COVER = {
     "topic_line": "Topic 1:",
     "title": ["INFORMED AND BATCH", "SAMPLING-BASED MOTION PLANNING"],
     "subtitle": "PRM, RRT, RRT* and Informed RRT*: theory, implementation and experiments",
-    "lecturer": "Nguyễn An Khương",
+    "lecturer": "Le Hong Trang",
     "members": [("Nguyen Nhat Tan", "2470892"), ("Hoang Phi Hong", "2570753")],
     "place_date": "HO CHI MINH CITY, DECEMBER 2026",
 }
@@ -284,7 +284,7 @@ class Pre:
         macros = "\n".join(l for l in pre.splitlines() if l.startswith("\\newcommand") and "todo" not in l
                            and "slides" not in l)
         abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", body, re.S).group(1)
-        body = re.sub(r"\\maketitle|\\tableofcontents|\\setcounter\{tocdepth\}\{1\}|\\begin\{abstract\}.*?\\end\{abstract\}", "", body, flags=re.S)
+        body = re.sub(r"\\begin\{titlepage\}.*?\\end\{titlepage\}|\\tableofcontents|\\setcounter\{tocdepth\}\{1\}|\\begin\{abstract\}.*?\\end\{abstract\}", "", body, flags=re.S)
         body = "\\chapter*{Summary}\n" + abstract + "\n" + body
 
         # bibliography as an unnumbered chapter of numbered entries
