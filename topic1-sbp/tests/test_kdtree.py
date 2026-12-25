@@ -43,3 +43,23 @@ def test_block_sizes_logarithmic():
     for _ in range(10_000):
         kd.insert(rng.random(2))
     assert len(kd.blocks) <= np.log2(10_000 / kd.buffer_size) + 2
+
+
+@pytest.mark.parametrize("cls", [DynamicKDTree, BruteNN])
+def test_edge_cases(cls):
+    s = cls(2)
+    with pytest.raises(ValueError):
+        s.nearest(np.zeros(2))                      # empty structure
+    assert len(s.radius(np.zeros(2), 1.0)[0]) == 0
+    assert len(s.knn(np.zeros(2), 3)[0]) == 0
+    rng = np.random.default_rng(3)
+    P = rng.random((200, 2))                        # > buffer_size: several blocks
+    for p in P:
+        s.insert(p)
+    q = np.array([0.5, 0.5])
+    assert len(s.knn(q, 0)[0]) == 0                 # k = 0
+    idx, dist = s.knn(q, 500)                       # k > n returns all n, sorted
+    assert len(idx) == 200 and np.all(np.diff(dist) >= 0)
+    i, d = s.nearest(P[17])                         # query on a stored point
+    assert d == 0.0 and np.allclose(s.points[i], P[17])
+    assert len(s.radius(q, 0.0)[0]) == 0            # r = 0 away from every point
