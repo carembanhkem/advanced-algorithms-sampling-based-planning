@@ -1,4 +1,4 @@
-// Slide content + speaker notes, Tan's part (slides 1–25: foundations and PRM). One object per slide, in order.
+// Slide content (clicks = number of animation steps), Tan's part (slides 1–25: foundations and PRM). One object per slide, in order.
 // Owner: Tan. Kinds and markup: see slides/content.js and slides/build_deck.js.
 // Markup: x_{sub}, x^{sup}, **bold**. Display maths: `math: "<name>"` from slides/make_math.py.
 
@@ -9,7 +9,7 @@ module.exports = [
     title: "Sampling-Based Motion Planning",
     subtitle: "From PRM and RRT to Informed RRT*: theory and 2,250 measured runs",
     meta: "Nguyen Nhat Tan (2470892) · Hoang Phi Hong (2570753)\nAdvanced Algorithms (CO5115) · Course project · Topic 1: Informed & batch sampling-based planning",
-    notes: "Hello everyone, we are Nhat Tan and Phi Hong. Our topic is sampling-based motion planning. We build the ideas from the ground up, from roadmaps to trees to informed sampling, and then show what our own experiments measured.",
+    clicks: 0,
   },
   {
     kind: "cards", part: "Foundations",
@@ -21,7 +21,7 @@ module.exports = [
       { h: "RRT family", t: "RRT, RRT-Connect, RRT* and asymptotic optimality" },
       { h: "Informed & results", t: "Informed RRT*, BIT*, and our 2,250-run evaluation" },
     ],
-    notes: "The talk has four parts. First the foundations and the guarantees we can hope for. Then Probabilistic Roadmaps, which I present. Phi Hong then covers the tree planners, informed sampling, and our experimental results.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "Foundations",
@@ -34,7 +34,7 @@ module.exports = [
     ],
     img: "prm_roadmap.png",
     caption: "A path (orange) from start to goal around obstacles",
-    notes: "The problem is simple to state. We have a robot, obstacles, a start and a goal region, and we want a continuous path that never collides. In optimal planning we also want the cheapest path, which for us is the shortest one.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "Foundations",
@@ -47,7 +47,7 @@ module.exports = [
     ],
     img: "cspace.png",
     caption: "A disc robot in the workspace becomes a point in C-space",
-    notes: "We plan in configuration space, where one point describes the whole robot. Configurations in collision form the obstacle region, the rest is free space. The robot becomes a point and the obstacles grow by its shape, so planning means finding a curve inside free space.",
+    clicks: 2,
   },
   {
     kind: "chart", part: "Foundations",
@@ -63,7 +63,7 @@ module.exports = [
       { v: "10^{14}", l: "cells at d = 7", color: "C8553D" },
     ],
     src: "Reif 1979; Canny & Reif 1987",
-    notes: "Why not discretise and run A star? With one hundred cells per axis, two dimensions give ten thousand cells, but a seven-joint arm gives ten to the fourteen. The hardness is fundamental: general motion planning is PSPACE-hard. So we give up exactness and sample instead.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "Foundations",
@@ -76,7 +76,7 @@ module.exports = [
     ],
     img: "rrt_tree.png",
     caption: "A tree built only from samples and collision checks",
-    notes: "The key idea is never to compute the obstacle region. A collision checker only answers whether a configuration or a short motion is free. We draw random configurations and connect nearby free ones. Everything later is built from four operations: sampling, nearest-neighbour search, steering and collision checking.",
+    clicks: 3,
   },
   {
     kind: "table", part: "Foundations",
@@ -89,7 +89,7 @@ module.exports = [
       ["Asymptotically optimal (AO)", "Best cost → c^{*} with probability 1 as n → ∞", "PRM*, RRT*, Informed RRT*"],
     ],
     colW: [3.6, 5.5, 3.033],
-    notes: "We use four guarantees. Complete and resolution complete are the classical ones. Sampling planners are probabilistically complete: the chance of finding a path goes to one as samples grow. The strongest is asymptotic optimality: the best cost converges to the optimum.",
+    clicks: 0,
   },
 
   // ───────────────────────── PRM (Tan)
@@ -98,7 +98,7 @@ module.exports = [
     title: "Probabilistic Roadmaps",
     subtitle: "Build a graph of C_{free} once, answer many queries",
     img: "prm_roadmap.png",
-    notes: "We start with the first sampling-based planner: the Probabilistic Roadmap.",
+    clicks: 0,
   },
   {
     kind: "figure", part: "PRM",
@@ -112,7 +112,7 @@ module.exports = [
     img: "prm_roadmap.png",
     caption: "Roadmap (grey) and the query answer (orange)",
     src: "Kavraki et al., IEEE T-RA 1996",
-    notes: "PRM was introduced in 1996. We scatter free configurations and connect close ones into a graph that captures free space. A query attaches the start and goal and runs a graph search. Because the roadmap is reused, PRM is a multi-query planner.",
+    clicks: 3,
   },
   {
     kind: "cards", part: "PRM",
@@ -123,7 +123,7 @@ module.exports = [
       { h: "2 · Expansion", t: "Optional: add samples near difficult nodes to join components" },
       { h: "3 · Query", t: "Connect q_{start} and q_{goal}, then search with A* or Dijkstra" },
     ],
-    notes: "PRM has three phases. Learning builds the roadmap. Expansion, which is optional, adds samples around difficult regions. The query phase connects start and goal and runs A star.",
+    clicks: 2,
   },
   {
     kind: "code", part: "PRM",
@@ -144,7 +144,7 @@ module.exports = [
       "LOCAL_PLANNER: is the edge free?",
       "NEIGHBOURS: which, and how fast?",
     ],
-    notes: "We draw samples and keep the free ones until we have N vertices. Then each vertex asks the local planner whether the motion to each neighbour is free, and free motions become edges. Each line hides a design choice. Sampling, edge checking and neighbour search come next.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "PRM",
@@ -158,7 +158,7 @@ module.exports = [
     ],
     img: "sphere_sampling.png",
     caption: "Left: uniform latitude/longitude. Right: uniform on the sphere",
-    notes: "Random sampling is subtle. For positions, uniform coordinates are fine. For orientations, uniform latitude puts too many points at the poles, as on the left. Sampling the sine of the latitude uniformly fixes it, on the right.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "PRM",
@@ -171,7 +171,7 @@ module.exports = [
     ],
     img: "narrow_passage.png",
     caption: "Same-coloured nodes form one component; the gap is never crossed",
-    notes: "The classic weakness is the narrow passage. A sample lands in a region with probability proportional to its volume, so a thin passage is almost never hit. The roadmap splits into components, and the query fails although a path exists.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "PRM",
@@ -184,7 +184,7 @@ module.exports = [
     ],
     img: "biased_samplers.png",
     caption: "Uniform, Gaussian and bridge-test samples on the same map",
-    notes: "Biased samplers help. The Gaussian sampler keeps points near obstacle boundaries. The bridge test keeps the free midpoint of two colliding points, which happens mostly inside passages. We still mix in uniform samples to keep completeness.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "PRM",
@@ -196,7 +196,7 @@ module.exports = [
     ],
     img: "halton.png",
     caption: "256 pseudo-random points vs 256 Halton points",
-    notes: "Even uniform random points clump by chance. Quasi-random sequences such as Halton fill space evenly. Grid jittering also balances coverage, but like any grid it does not scale with dimension.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "PRM",
@@ -209,7 +209,7 @@ module.exports = [
     ],
     img: "edge_resolution.png",
     caption: "Every checked point is free, yet the segment crosses a wall",
-    notes: "The local planner proposes the motion between two configurations, here a straight line. To check it we usually test points along it. If the step is too coarse, we jump over thin walls, as shown. For box obstacles our code tests segments exactly, so this cannot happen.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "PRM",
@@ -222,7 +222,7 @@ module.exports = [
     ],
     img: "kdtree.png",
     caption: "kd-tree splits (first split thickest)",
-    notes: "Neighbour search is called for every sample. Brute force compares with every vertex. A kd-tree splits points at the median and a query only backtracks where the search ball crosses a split, giving logarithmic time in low dimension. But how much does it pay in practice?",
+    clicks: 3,
   },
   {
     kind: "result", part: "PRM",
@@ -234,7 +234,7 @@ module.exports = [
       { v: "4k–16k", l: "points: where it starts to win", sub: "at 4k and below, brute force is faster", color: "C8553D" },
     ],
     src: "our E2 micro-benchmark · results/E2/nn_microbench.json · report ch. 7",
-    notes: "We measured our own kd-tree against brute force. At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But up to about four thousand points brute force wins, because the tree has overhead; the crossover lies between four and sixteen thousand. The gap shrinks with dimension, exactly as the theory warns.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "PRM",
@@ -247,7 +247,7 @@ module.exports = [
     ],
     img: "bounce_walk.png",
     caption: "A random bounce walk from a high-weight node",
-    notes: "The expansion phase targets difficult regions. Nodes with few neighbours or many failed connections get high weight. From such a node we perform a random bounce walk, adding nodes that can bridge separate components.",
+    clicks: 2,
   },
   {
     kind: "code", part: "PRM",
@@ -265,7 +265,7 @@ module.exports = [
       "Euclidean heuristic: admissible, so A* is optimal on G",
       "Optimal on the graph, not in C",
     ],
-    notes: "To answer a query we connect start and goal to several nearby vertices and run A star with the straight-line heuristic. The result is the shortest path in the graph. Note: that is not the shortest path in configuration space.",
+    clicks: 2,
   },
   {
     kind: "formula", part: "PRM",
@@ -277,7 +277,7 @@ module.exports = [
       "Each ball is missed with probability (1 − p)^{n} ≤ e^{−pn}",
       "Exponential decay in n, but ρ^{d} makes narrow, high-d problems hard",
     ],
-    notes: "Why does PRM eventually succeed? Take a solution path with some clearance and cover it with small balls. If every ball holds a sample, consecutive samples connect. Each ball is missed with probability that decays exponentially in n. But the clearance appears to the power d, so narrow passages in high dimension stay hard.",
+    clicks: 3,
   },
   {
     kind: "compare", part: "PRM",
@@ -285,7 +285,7 @@ module.exports = [
     style: "cons",
     left: { h: "Why not", items: ["Component rule: a forest, no alternative routes", "Fixed k neighbours: connections too local", "Proved by Karaman & Frazzoli (2011)"] },
     right: { h: "What would work", items: ["Fixed radius r: optimal, but Θ(n) neighbours, O(n^{2}) work", "A radius that shrinks, but slowly enough", "That is PRM*"] },
-    notes: "More samples do not make PRM optimal. It keeps the first route it finds, and with a fixed number of neighbours its connections stay too local. A fixed radius is optimal but quadratic. The answer is a radius that shrinks slowly.",
+    clicks: 1,
   },
   {
     kind: "formula", part: "PRM",
@@ -298,7 +298,7 @@ module.exports = [
       "Asymptotically optimal at O(n log n) total cost",
     ],
     src: "Karaman & Frazzoli, IJRR 2011",
-    notes: "PRM star connects each vertex to everything within a radius that shrinks like log n over n, to the power one over d. The constant gamma depends on the free volume. This keeps about log n neighbours, the threshold for connectivity, so PRM star is optimal at n log n cost.",
+    clicks: 2,
   },
   {
     kind: "table", part: "PRM",
@@ -311,13 +311,13 @@ module.exports = [
       ["PRM* (r_{n} or k log n)", "Θ(log n)", "O(n log n)", "Yes (AO)"],
     ],
     hl: { "3,3": "good", "2,2": "bad", "3,2": "good" },
-    notes: "In summary, only the fixed radius and PRM star are asymptotically optimal, and only PRM star achieves it at n log n cost.",
+    clicks: 0,
   },
   {
     kind: "compare", part: "PRM",
     title: "PRM: summary",
     left: { h: "Strengths", items: ["Reusable roadmap for many queries", "Simple, easy to parallelise", "PC; PRM* is also AO"] },
     right: { h: "Weaknesses", items: ["Builds a whole roadmap even for one query", "Narrow passages need biased sampling", "Needs a steering function between any two states"] },
-    notes: "To summarise: PRM is ideal for many queries in one environment. For a single query, though, it wastes effort on a whole roadmap. This motivates tree-based planners. Phi Hong will now take over with the RRT family.",
+    clicks: 1,
   },
 ];

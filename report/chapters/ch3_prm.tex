@@ -46,7 +46,7 @@ Rotations are subtler.
 \begin{figure}[H]\centering\includegraphics[width=.7\linewidth]{sphere_sampling.png}\caption{Uniform angles (left) vs.\ uniform on the sphere (right).}\label{fig:sphere}\end{figure}
 
 \subsection{The narrow-passage problem}\slides{13}
-A uniform sample lands in a region $A$ with probability $\leb(A)/\leb(\Cs)$.
+Write $\leb$ for volume (Lebesgue measure). A uniform sample lands in a region $A\subseteq\Cs$ with probability $\leb(A)/\leb(\Cs)$.
 A corridor of width $w$ in $d$ dimensions has volume $\propto w^{d-1}$ in its cross-section directions. It is almost never sampled, and the roadmap splits into components (\cref{fig:narrow}).
 The probabilistic-completeness bound in \Cref{sec:prm-pc} makes this quantitative.
 \begin{figure}[H]\centering\includegraphics[width=.45\linewidth]{narrow_passage.png}\caption{Uniform PRM in a narrow-passage map. Colours are connected components.}\label{fig:narrow}\end{figure}
@@ -121,8 +121,8 @@ Lazy evaluation is the ancestor of the lazy edge checking in BIT$^*$ (\Cref{sec:
 
 \section{Probabilistic completeness}\label{sec:prm-pc}\slides{21}
 \begin{theorem}[Kavraki, Kolountzakis and Latombe \cite{kavraki1996analysis}]
-Let $\sigma$ be a solution path of length $L$ with clearance $\rho>0$. Suppose a uniform PRM joins every pair of samples within distance $\rho$.
-Then
+Let $\sigma$ be a solution path of length $L$ with clearance $\rho>0$. Suppose PRM draws $n$ independent uniform samples from $\Cfree$ and tries to join every pair within distance $\rho$, including $\xs$ and $\xg$.
+Then, with $\zeta_d=\pi^{d/2}/\Gamma(d/2+1)$ the volume of the unit $d$-ball,
 \[ \Pr[\text{PRM fails after $n$ samples}]\le\Big\lceil\tfrac{2L}{\rho}\Big\rceil\,e^{-\sigma_\rho n},\qquad \sigma_\rho=\frac{\zeta_d(\rho/4)^d}{\leb(\Cfree)}. \]
 \end{theorem}
 \begin{proof}
@@ -144,7 +144,7 @@ Karaman and Frazzoli \cite{karaman2011sampling} prove three results.
 \section{PRM$^*$}\label{sec:prmstar}\slides{23}
 PRM$^*$ connects each vertex to every vertex within
 \[ r_n=\gamma_{\mathrm{PRM}}\Big(\frac{\log n}{n}\Big)^{1/d},\qquad \gamma_{\mathrm{PRM}}>2\Big(1+\frac1d\Big)^{1/d}\Big(\frac{\leb(\Cfree)}{\zeta_d}\Big)^{1/d}, \]
-where $\zeta_d=\pi^{d/2}/\Gamma(d/2+1)$ is the volume of the unit $d$-ball.
+with $\zeta_d$ as in \Cref{sec:prm-pc}.
 Equivalently, it uses $k_n=k_{\mathrm{PRM}}\log n$ nearest neighbours with $k_{\mathrm{PRM}}>e(1+1/d)$.
 The expected number of neighbours is $\frac{n\,\zeta_d r_n^d}{\leb(\Cfree)}=\Theta(\log n)$.
 This is the connectivity threshold of random geometric graphs: just enough for the graph to approximate every robust path arbitrarily well, and few enough that construction stays $O(n\log n)$.

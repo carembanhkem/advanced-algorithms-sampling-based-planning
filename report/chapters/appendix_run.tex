@@ -1,0 +1,36 @@
+\chapter{How to Run the Project}\label{ch:run}
+The code is in the folder \texttt{topic1-sbp} of our repository:\\
+\url{https://github.com/carembanhkem/advanced-algorithms-sampling-based-planning}
+
+\section{Quick check without Docker}
+This needs Git and Python 3.10 or newer. It covers our own planners; OMPL is not needed.
+{\footnotesize\begin{verbatim}
+git clone https://github.com/carembanhkem/advanced-algorithms-sampling-based-planning.git
+cd advanced-algorithms-sampling-based-planning/topic1-sbp
+python -m pip install numpy scipy matplotlib pytest
+python examples/demo.py
+python -m pytest -q
+\end{verbatim}}
+\begin{itemize}[nosep]
+\item \texttt{demo.py} takes a few seconds. It solves one 2D bug-trap problem with all four planners, prints each cost next to the exact optimum, and saves the picture \texttt{examples/demo.png}.
+\item \texttt{pytest} runs the 85 unit tests in about five minutes.
+\end{itemize}
+
+\section{Figures and tables from the saved data}
+The raw results of all runs are in \texttt{results/}. This command rebuilds the experiment figures and tables of \Cref{ch:exp} from them in under a minute:
+{\small\begin{verbatim}
+python analysis/analyze.py
+\end{verbatim}}
+
+\section{Full reproduction with Docker}
+The Docker image holds the pinned package versions and OMPL~2.0.3. Run these commands in \texttt{topic1-sbp}, in PowerShell or a Linux/macOS shell:
+{\small\begin{verbatim}
+docker build -t topic1-sbp -f docker/Dockerfile .
+docker run --rm -v "${PWD}:/work" topic1-sbp
+docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E1 --workers 5
+\end{verbatim}}
+The second command runs the tests. The third runs the main comparison E1; E2, E4 and E5ref use the same form.
+On our PC with 5 workers, E1 took about 20 minutes and all four together about 90 minutes.
+Finished runs are skipped, so with the saved data in place the third command has nothing left to do. To repeat an experiment from zero, first move its folder, such as \texttt{results/E1}, elsewhere.
+Timings depend on the machine, so repeated wall-clock experiments give similar but not identical numbers.
+The repository's \texttt{topic1-sbp/README.md} lists the commands for every experiment.

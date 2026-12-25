@@ -1,4 +1,4 @@
-// Slide content + speaker notes, Hong's part (slides 26–60: RRT family, informed sampling, results). One object per slide, in order.
+// Slide content (clicks = number of animation steps), Hong's part (slides 26–60: RRT family, informed sampling, results). One object per slide, in order.
 // Owner: Hong. Kinds and markup: see slides/content.js and slides/build_deck.js.
 // Markup: x_{sub}, x^{sup}, **bold**. Display maths: `math: "<name>"` from slides/make_math.py.
 
@@ -9,7 +9,7 @@ module.exports = [
     title: "Rapidly-exploring Random Trees",
     subtitle: "Grow a tree from the start until it reaches the goal",
     img: "rrt_tree.png",
-    notes: "Thank you, Nhat Tan. Now the second family: Rapidly-exploring Random Trees, for single queries.",
+    clicks: 0,
   },
   {
     kind: "figure", part: "RRT family",
@@ -23,7 +23,7 @@ module.exports = [
     img: "rrt_tree.png",
     caption: "Following parent pointers from the goal gives the path",
     src: "LaValle, TR 98-11, 1998",
-    notes: "LaValle's RRT answers one query by growing a tree from the start. Every node except the root has one parent. Once a branch connects to the goal, we follow parent pointers back to the root. No graph search is needed.",
+    clicks: 3,
   },
   {
     kind: "figure", part: "RRT family",
@@ -36,7 +36,7 @@ module.exports = [
     ],
     img: "rrt_step.png",
     caption: "One RRT iteration",
-    notes: "One iteration has four steps. Sample a random configuration. Find the nearest tree node. Steer towards the sample by at most a step eta. If that motion is free, add the new node with the nearest node as its parent.",
+    clicks: 3,
   },
   {
     kind: "code", part: "RRT family",
@@ -54,7 +54,7 @@ module.exports = [
       "return FAILURE",
     ],
     bullets: ["Inputs: budget K, step η, goal bias p_{goal}", "Output: a first path or failure", "Plot the tree to debug a failed run"],
-    notes: "Notice that we check the final segment, even within one step of the goal. The inputs include a budget, the step, and goal bias. When a free segment reaches the exact goal, we return the path. On failure, we can still inspect the tree.",
+    clicks: 3,
   },
   {
     kind: "compare", part: "RRT family",
@@ -62,7 +62,7 @@ module.exports = [
     style: "neutral",
     left: { h: "Step size η", items: ["Too large: long motions collide, samples wasted", "Too small: many iterations, slow progress", "Match it to the scale of the map"] },
     right: { h: "Goal bias p_{goal}", items: ["With probability p_{goal}, sample q_{goal} itself", "Pulls the tree towards the goal", "E1: 0.05 for RRT and both star variants before success"] },
-    notes: "The step eta sets the maximum extension; large steps may collide, and small steps may take longer to make progress. Goal bias sometimes samples the goal itself; in E1 we used five percent for RRT and both star variants before success.",
+    clicks: 1,
   },
   {
     kind: "figure", part: "RRT family",
@@ -75,14 +75,14 @@ module.exports = [
     ],
     img: "voronoi_bias.png",
     caption: "Voronoi cells of tree nodes; darker = larger cell",
-    notes: "A sample selects the node in whose Voronoi cell it lands. For uniform draws, a bigger cell inside the domain means more chances to extend. Frontier nodes tend to have big cells, so the tree is pulled into unexplored space. We still have to check that the motion is free.",
+    clicks: 3,
   },
   {
     kind: "compare", part: "RRT family",
     title: "RRT guarantees",
     left: { h: "Probabilistically complete", items: ["Assume a robustly feasible path and full sampling support", "P(success) → 1 as iterations grow"] },
     right: { h: "Not asymptotically optimal", items: ["Even running RRT longer does not guarantee optimal cost", "Our implementation stops at the first path"] },
-    notes: "RRT is probabilistically complete under the usual geometric assumptions: a path with clearance and a sampler that can explore the domain. This is not a guarantee of optimal cost even if the tree keeps growing; our implementation returns the first path.",
+    clicks: 1,
   },
   {
     kind: "figure", part: "RRT family",
@@ -96,7 +96,7 @@ module.exports = [
     img: "rrt_connect.png",
     caption: "Start tree (teal), goal tree (red), joined path (orange)",
     src: "Kuffner & LaValle, ICRA 2000",
-    notes: "RRT-Connect grows two trees, from the start and from the goal. Each iteration extends one tree, then greedily connects the other tree to the new node, and the trees swap roles. It is still one of the fastest planners for a first solution, and it is OMPL's baseline in our project.",
+    clicks: 2,
   },
   {
     kind: "cards", part: "RRT family",
@@ -107,7 +107,7 @@ module.exports = [
       { h: "Advanced", t: "Moved η towards the target, not there yet" },
       { h: "Trapped", t: "The motion collides; nothing is added" },
     ],
-    notes: "EXTEND returns one of three states: reached, advanced, or trapped. CONNECT repeats EXTEND while the state is advanced.",
+    clicks: 1,
   },
   {
     kind: "code", part: "RRT family",
@@ -125,7 +125,7 @@ module.exports = [
       "               until s ≠ Advanced; return s",
     ],
     bullets: ["Greedy CONNECT: fast first solution", "Same guarantees as RRT: PC, not AO"],
-    notes: "If the extension succeeds, we connect the other tree to the new node. At the meeting state we join the halves in start-to-goal order, even after swapping the trees, and drop the duplicate state. Connect also stops at the time limit. This gives a first path, not a guarantee of optimal cost.",
+    clicks: 2,
   },
   {
     kind: "figure", part: "RRT family",
@@ -138,7 +138,7 @@ module.exports = [
     ],
     img: "shortcut.png",
     caption: "Same RRT path before and after greedy shortcutting",
-    notes: "RRT paths can be jagged. If two waypoints can be joined by a free segment, we skip everything between them. By the triangle inequality, that cannot make the path longer, but it does not guarantee an optimum. E1 compares the planners without these shortcuts.",
+    clicks: 3,
   },
   {
     kind: "formula", part: "RRT family",
@@ -151,14 +151,14 @@ module.exports = [
       "Works on the near set X_{near}: nodes within radius r_{n}",
     ],
     src: "Karaman & Frazzoli, IJRR 2011",
-    notes: "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. It keeps searching after the first path and revisits earlier goal connections after rewiring.",
+    clicks: 3,
   },
   {
     kind: "figure-wide", part: "RRT family",
     title: "RRT*: choose parent, then rewire",
     img: "rrt_star_rewire.png",
     caption: "Left: choose the parent with the lowest cost including the new edge. Right: rewire neighbours that get cheaper through the new node",
-    notes: "First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free. An ancestor cannot be rewired under its descendant: the ancestor already costs no more.",
+    clicks: 1,
   },
   {
     kind: "code", part: "RRT family",
@@ -175,7 +175,7 @@ module.exports = [
       "        parent(x) ← q_new;  propagate new g to x's subtree",
     ],
     bullets: ["Start with the validated nearest extension", "Invariant: g(x) = g(parent) + c(parent, x)", "A rewire must update the whole subtree"],
-    notes: "The first loop chooses a parent, and the second loop rewires. We start with the checked nearest extension and look only for a cheaper free parent. We rewire neighbours only when the edge is free and the cost invariant permits a lower cost. After a rewire we update the whole subtree.",
+    clicks: 3,
   },
   {
     kind: "formula", part: "RRT family",
@@ -187,7 +187,7 @@ module.exports = [
       "Dynamic index, sorting and subtree updates add work",
       "Solovey et al.: later proof uses exponent 1/(d + 1)",
     ],
-    notes: "The radius limits which neighbours we consider. We implement the original rule, capped by the step. The uniform point model suggests about log n candidates, but sorting, index operations and rewiring add work. The later proof uses a more slowly shrinking radius; our ablation measures costs at fixed budgets.",
+    clicks: 3,
   },
   {
     kind: "figure-wide", part: "RRT family",
@@ -200,7 +200,7 @@ module.exports = [
       { v: "148×", l: "as many collision checks", sub: "RRT* 14,648 vs RRT 99 (median)", color: "0B3C49" },
     ],
     src: "our E1 and E5 runs · report ch. 7",
-    notes: "The map illustrates how rewiring removes detours. The callouts use separate E1 trials on two-dimensional clutter. RRT ends 56.4 percent above the exact optimum, RRT star 0.9 percent; RRT star makes about 148 times as many collision checks.",
+    clicks: 2,
   },
   {
     kind: "stats", part: "RRT family",
@@ -212,7 +212,7 @@ module.exports = [
     ],
     band: "After the first solution, a uniform draw can be very unlikely to land in the region that could contain a better path.",
     src: "our E1/E5 runs · report ch. 7",
-    notes: "Asymptotic optimality says nothing about a ten-second run. In four-dimensional clutter, RRT star ends twenty-one point eight percent above the best known reference, not the exact optimum. Compare that with zero point nine percent above the exact optimum in two-dimensional clutter; informed sampling targets the small region that can contain a better path.",
+    clicks: 2,
   },
 
   // ───────────────────────── INFORMED (Hong)
@@ -229,7 +229,7 @@ module.exports = [
     img: "informed_ellipse.png",
     caption: "The informed set shrinks as c_best improves",
     src: "Gammell et al., IROS 2014",
-    notes: "After the first path, Informed RRT star samples only where improvement could occur. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is a hyperspheroid, an ellipse in two dimensions, with start and goal as foci; it shrinks as the solution improves.",
+    clicks: 3,
   },
   {
     kind: "formula", part: "Informed",
@@ -241,7 +241,7 @@ module.exports = [
       "Contrapositive: outside the set, x can never help",
       "With obstacles the set is a superset of the useful states",
     ],
-    notes: "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is at most that path's cost, which is strictly below c best. So x is in the informed set, and states outside can never help.",
+    clicks: 2,
   },
   {
     kind: "formula", part: "Informed",
@@ -253,7 +253,7 @@ module.exports = [
       "C: rotate the first axis onto start → goal (an SVD)",
       "Translate to the midpoint and accept only inside the domain",
     ],
-    notes: "We want uniform targets in the part of the ellipsoid within the planning box. Start with a uniform unit-ball draw, then stretch it along the principal axes. Rotate onto the start-goal line and translate to the midpoint; reject draws outside the box, or propose from the box itself if it has the smaller volume.",
+    clicks: 2,
   },
   {
     kind: "chart", part: "Informed",
@@ -270,7 +270,7 @@ module.exports = [
       { v: "1 in 1,506", l: "hits, d = 4", sub: "same ratio", color: "C8553D" },
     ],
     src: "our E3 check · results/E3/p_informed.json",
-    notes: "The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals. At a cost of one point zero five times the straight-line bound, the hit rate is about one in fifteen in two dimensions. In four dimensions it is about one in fifteen hundred. A hit is not necessarily a better path.",
+    clicks: 2,
   },
   {
     kind: "code", part: "Informed",
@@ -290,7 +290,7 @@ module.exports = [
       "Focuses on improvement, not first-solution speed",
       "Pruning trades a smaller tree for index rebuilds",
     ],
-    notes: "After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries. Before that first path, the search rule is the same as RRT star. The focus is on improving the current path, not getting the first one faster. Pruning at the first path and after each five-percent drop since the last prune trades a smaller tree for index rebuilds.",
+    clicks: 3,
   },
   {
     kind: "cards", part: "Informed",
@@ -303,7 +303,7 @@ module.exports = [
       { h: "Informed + anytime", t: "New batches are sampled in the informed set; asymptotically optimal" },
     ],
     src: "Gammell et al., ICRA 2015",
-    notes: "BIT star is related work; we did not implement it. Samples arrive in batches and form an implicit graph. Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily. New batches come from the informed set.",
+    clicks: 3,
   },
   {
     kind: "table", part: "Informed",
@@ -314,7 +314,7 @@ module.exports = [
       ["VAMP", "SIMD-vectorised kinematics and collision checking", "Thomason et al., ICRA 2024"],
       ["FCIT*", "Fully connected informed graph, enabled by fast checking", "Wilson et al., ICRA 2025"],
     ],
-    notes: "These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph.",
+    clicks: 0,
   },
   {
     kind: "table", part: "Informed",
@@ -330,7 +330,7 @@ module.exports = [
     ],
     note: "Guarantees assume the respective theoretical conditions; PRM, PRM* and BIT* are background only.",
     hl: { "4,2": "good", "5,2": "good" },
-    notes: "Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star.",
+    clicks: 0,
   },
 
   // ───────────────────────── RESULTS (Hong)
@@ -339,7 +339,7 @@ module.exports = [
     title: "Our project: what we measured",
     subtitle: "RRT, RRT-Connect, RRT* and Informed RRT* in ℝ²–ℝ⁴, against OMPL",
     img: "slide_cost_time_C1.png",
-    notes: "Now our project: we implemented four planners and compared them against OMPL.",
+    clicks: 0,
   },
   {
     kind: "setup", part: "Results",
@@ -353,7 +353,7 @@ module.exports = [
     ],
     chips: ["OMPL 2.0.3 · Docker", "median + IQR", "Mann–Whitney U, Holm", "shared exact collision checker"],
     src: "report ch. 6–7 · topic1-sbp/experiments",
-    notes: "We used clutter, narrow passage and bug trap in two, three and four dimensions. At each setting, five planners ran five times on each of ten held-out instances: 2,250 runs in total, with budgets of two, five or ten seconds by dimension. A visibility graph gives the exact 2D optimum; higher dimensions use the best cost found. We report medians and interquartile ranges and rank timeouts last in the Holm-adjusted comparisons.",
+    clicks: 2,
   },
   {
     kind: "demo", part: "Results",
@@ -367,7 +367,7 @@ module.exports = [
       { v: "1.015 · c^{*}", l: "Informed RRT*", color: "0B3C49" },
     ],
     src: "Saved examples/demo.png · C3, d = 2, instance seed 0, planner seed 1 · live costs may vary",
-    notes: "This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner (DEMO). The saved cost ratios in planner order are 1.913, 1.661, 1.030 and 1.015. This is one illustration, and the timed costs can vary when we run it live.",
+    clicks: 1,
   },
   {
     kind: "table", part: "Results",
@@ -391,7 +391,7 @@ module.exports = [
       { v: "1–11 ms", l: "C1 first-path medians", sub: "all C1 runs solved", color: "F2A541" },
     ],
     src: "our E1 · report ch. 7 · e1_summary.tex and e1_tests.tex",
-    notes: "In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each. Across E1 we solved 2,144 of 2,250 runs. OMPL was significantly faster than our Connect in that passage, with medians of 0.462 and 1.637 seconds. In clutter all runs solved and the medians ranged from one to eleven milliseconds.",
+    clicks: 3,
   },
   {
     kind: "result", part: "Results",
@@ -404,7 +404,7 @@ module.exports = [
       { v: "8 / 9", l: "significant final-cost differences", sub: "C2 in 4D: adjusted p = 0.0878", color: "2E7F86" },
     ],
     src: "our E1 · report ch. 7",
-    notes: "Each unstarred planner keeps its first path, though a group median can change as more runs solve. In four-dimensional clutter, Informed RRT star finishes at 1.002 times the best known reference. RRT star finishes at 1.218 times that reference. The informed median was lower in all nine timeout-ranked comparisons, significantly in eight; the four-dimensional passage had adjusted p of 0.0878.",
+    clicks: 3,
   },
   {
     kind: "table", part: "Results",
@@ -429,7 +429,7 @@ module.exports = [
       { v: "30.2–202.9%", l: "first-solution planners", sub: "median gaps across E1 cells", color: "C8553D" },
     ],
     src: "our E1 + E5 reference runs · report ch. 7, Table gap",
-    notes: "These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four. In two-dimensional clutter, Informed RRT star ends one tenth of a percent above the exact optimum. In four-dimensional clutter, its reference gap is 0.2 percent versus 21.8 percent for RRT star. The first-solution planners range from 30.2 to 202.9 percent above their references across E1.",
+    clicks: 3,
   },
   {
     kind: "table", part: "Results",
@@ -454,7 +454,7 @@ module.exports = [
       { v: "1–7%", l: "in sampling", sub: "across the six profiled rows", color: "F2A541" },
     ],
     src: "our E2 profile · report ch. 7, Table profile",
-    notes: "This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree. Nearest and radius queries together took about forty-two to sixty-eight percent before rounding. Collision checking took twelve to thirty-three percent on boxes. Sampling took one to seven percent; this is not a profile of robot arms.",
+    clicks: 3,
   },
   {
     kind: "table", part: "Results",
@@ -486,7 +486,7 @@ module.exports = [
       { v: "1.032", l: "passage cost with brute-force NN", sub: "first path: 1.368 s vs 3.726 s", color: "2E7F86" },
     ],
     src: "our E4 · report ch. 7 · e4_ablation.tex",
-    notes: "E4 solved 872 of 960 runs; this table shows the four-dimensional cells. Halving the default gamma raised the clutter median to 2.195 times the reference within ten seconds, not proof of convergence failure. Uniform RRT star, which also disables pruning, finished at 1.212 in clutter. In the passage, brute-force neighbours lowered the median cost to 1.032 and the median first time from 3.726 to 1.368 seconds.",
+    clicks: 3,
   },
   {
     kind: "conclusion", part: "Results",
@@ -502,7 +502,7 @@ module.exports = [
       ["CODE AND DATA", "github.com/carembanhkem/advanced-algorithms-sampling-based-planning"],
       ["TESTS", "python -m pytest -q from topic1-sbp"],
     ],
-    notes: "Sampling avoids constructing an explicit grid. In the four-dimensional passage, OMPL solved all fifty runs and our Connect solved forty-five. Rewiring brings RRT star within zero point nine percent of the exact optimum in two-dimensional clutter, against 56.4 percent for RRT. Informed RRT star had lower final medians in all nine tests, eight significant; we tested point robots among boxes, not BIT star or robot arms.",
+    clicks: 3,
   },
   {
     kind: "refs", part: "Results",
@@ -519,6 +519,6 @@ module.exports = [
       ["Şucan, Moll, Kavraki. The Open Motion Planning Library.", "IEEE Robotics & Automation Magazine 19(4):72–82, 2012"],
       ["Reif. Complexity of the mover's problem and generalizations.", "20th IEEE FOCS, pp. 421–427, 1979"],
     ],
-    notes: "These are our main references; the full list is in the report. Thank you for watching.",
+    clicks: 0,
   },
 ];

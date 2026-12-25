@@ -117,7 +117,7 @@ We implement the original rule, estimate $\leb(\Cfree)$ by Monte Carlo and use $
 
 \paragraph{Guarantees and complexity.}
 The published RRT$^*$ guarantees require the geometric, sampling and neighbourhood assumptions of the corresponding analysis.
-The original radius gives about $\log n$ candidates in a uniform point model, but that counts potential motion checks, not all the work of an iteration. See \Cref{sec:complexity} for dynamic kd-tree and rewire costs.
+The original radius gives $\Theta(\log n)$ candidates in expectation in a uniform point model, but that counts potential motion checks, not all the work of an iteration. See \Cref{sec:complexity} for dynamic kd-tree and rewire costs.
 
 \section{RRT vs.\ RRT$^*$}\slides{41}
 \Cref{fig:rrtvs} is an illustration, not an E1 timing run: both trees use the same map and seed with a budget of 2000 iterations. The illustrated costs are $1.473$ for RRT and $1.067$ for RRT$^*$.

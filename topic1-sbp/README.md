@@ -31,7 +31,14 @@ results/         instances/*.json and one runs.jsonl per experiment
 
 ## Quick start (local, without OMPL)
 
-Requires Python 3.10 or newer, with NumPy, SciPy, Matplotlib and pytest.
+Requires Python 3.10 or newer.
+
+```
+python -m pip install numpy scipy matplotlib pytest
+python examples/demo.py
+```
+
+From Python:
 
 ```python
 from sbp import InformedRRTStar
@@ -41,10 +48,16 @@ res = InformedRRTStar(pb, seed=0, time_limit=2.0).solve()
 print(res.success, res.cost, res.t_first)
 ```
 
-Run the tests:
+Run the tests (about 5 minutes):
 
 ```
 python -m pytest -q
+```
+
+Rebuild the report's experiment figures and tables from the saved results (under a minute):
+
+```
+python analysis/analyze.py
 ```
 
 ## Reproducing the experiments (Docker)
@@ -65,16 +78,16 @@ Generate the instances, then run the experiments:
 
 ```
 docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run instances
-docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E1 --workers 8
-docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E4 --workers 8
-docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E5ref --workers 8
-docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E2 --workers 8
+docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E1 --workers 5
+docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E4 --workers 5
+docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E5ref --workers 5
+docker run --rm -v "${PWD}:/work" topic1-sbp python -m experiments.run E2 --workers 5
 docker run --rm -v "${PWD}:/work" topic1-sbp python experiments/e3_informed_probability.py
 docker run --rm -v "${PWD}:/work" topic1-sbp python experiments/e2_nn_microbench.py
 docker run --rm -v "${PWD}:/work" -v "${PWD}/../report:/report" topic1-sbp python analysis/analyze.py
 ```
 
-The runner can be stopped and restarted: finished runs are skipped. On Windows, Git Bash needs `"$(pwd -W)"` in place of `$PWD`.
+The runner can be stopped and restarted: finished runs are skipped. The repository already holds all results, so the experiment commands have nothing left to do until you move the matching folder (for example `results/E1`) elsewhere. The reported runs used 5 workers. They took about 90 minutes in total (E1 about 20). On Windows, Git Bash needs `"$(pwd -W)"` in place of `$PWD`.
 
 ## Experimental protocol
 

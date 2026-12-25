@@ -1,4 +1,4 @@
-# Topic 1 — Aligned structure of Slides ↔ Transcript ↔ Report
+# Topic 1 — Aligned structure of Slides ↔ Report
 
 Topic: **Informed & batch sampling-based planning** (Advanced Algorithms course project, Topic 1).
 
@@ -16,7 +16,7 @@ Topic 1 adds material the lectures do not cover, plus our own experimental evalu
 - Informed RRT\*, BIT\*, and state of the art
 - Experimental setup, live demo, E1–E5 results, and ablations
 
-**Rule of alignment.** Each slide group maps to the matching report section in the same order. The slide gives the idea in one figure, table, or code block plus concise bullets. The report section gives the full definitions, proofs, complexity analysis, tables, and references. The transcript (`slides/Transcript.md`) is generated from speaker notes in `slides/content_tan.js` (slides 1–25) and `slides/content_hong.js` (slides 26–60).
+**Rule of alignment.** Each slide group maps to the matching report section in the same order. The slide gives the idea in one figure, table, or code block plus concise bullets. The report section gives the full definitions, proofs, complexity analysis, tables, and references. Slide content is in `slides/content_tan.js` (slides 1–25) and `slides/content_hong.js` (slides 26–60).
 
 ## Slide → report map (60 slides)
 
@@ -89,9 +89,9 @@ The report also includes sections that do not have dedicated slides because they
 
 ## Video timing note
 
-The project rules cap the video at **15–20 minutes**, with each member presenting at least 5 minutes. Across the 60 slides the current narration in `slides/Transcript.md` is **2,379 words** (**16:17** at 150 words per minute, 113 animation clicks), leaving room for the live demo on slide 53 within the 20-minute limit. The depth is in the report.
+The project rules cap the video at **15–20 minutes**, with each member presenting at least 5 minutes. The depth is in the report.
 
 Speaker split (2 members):
 
-- **Nguyen Nhat Tan (2470892):** slides 1–25 (Foundations + PRM, 6:34 at 150 wpm, `slides/content_tan.js`)
-- **Hoang Phi Hong (2570753):** slides 26–60 (RRT family + Informed sampling + Results & live demo, 9:43 at 150 wpm, `slides/content_hong.js`)
+- **Nguyen Nhat Tan (2470892):** slides 1–25 (Foundations + PRM, `slides/content_tan.js`)
+- **Hoang Phi Hong (2570753):** slides 26–60 (RRT family + Informed sampling + Results & live demo, `slides/content_hong.js`)
