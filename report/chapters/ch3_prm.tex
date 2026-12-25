@@ -1,20 +1,20 @@
 \chapter{Probabilistic Roadmaps}\label{ch:prm}
 \noindent\textit{Scope note: PRM and PRM$^*$ are covered here as background. They introduce the sampling, neighbourhood and radius ideas that the RRT family reuses. As agreed in our code plan, they are not part of our implementation or experiments.}
 
-\section{Overview}\slides{9--10}
+\section{Overview}\slides{9}
 The Probabilistic Roadmap (PRM) of Kavraki, \v{S}vestka, Latombe and Overmars \cite{kavraki1996prm} approximates the connectivity of $\Cfree$ with a graph $G=(V,E)$.
 Vertices are free configurations. An edge means that a local planner joins its two endpoints without collision.
 Once $G$ exists, any query $(\xs,\xg)$ is answered by attaching both endpoints to $G$ and searching the graph.
 PRM is therefore a \emph{multi-query} planner. Its cost is paid once and shared by all queries in the same static environment.
 
-\section{Three phases}\slides{11}
+\section{Three phases}\slides{10}
 \begin{enumerate}[nosep]
 \item \textbf{Learning (construction):} sample $N$ free configurations and connect neighbours.
 \item \textbf{Expansion (optional):} add samples in regions that look difficult, to merge components.
 \item \textbf{Query:} attach $\xs$ and $\xg$, then run A$^*$ or Dijkstra.
 \end{enumerate}
 
-\section{Learning phase}\slides{12}
+\section{Learning phase}\slides{11}
 \begin{algorithm}[H]\caption{PRM learning phase}\label{alg:prm}
 \KwIn{$N$, neighbourhood rule $\mathcal{N}$}
 $V\gets\emptyset$; $E\gets\emptyset$\;
@@ -30,13 +30,13 @@ The ``variant-specific rule'' separates the PRM family.
 \item PRM$^*$ uses a shrinking radius $r_n$ (\Cref{sec:prmstar}).
 \end{itemize}
 
-\section{What the roadmap stores}\slides{13}
+\section{What the roadmap stores}
 $G$ stores configurations and unordered pairs. It does not store the motions.
 A motion is regenerated when it is needed, so the local planner must be \emph{deterministic}: the same pair must always give the same, already validated motion.
 Memory is $O(|V|d+|E|)$.
 
 \section{Sampling}\label{sec:sampling}
-\subsection{Uniform sampling and its pitfalls}\slides{14}
+\subsection{Uniform sampling and its pitfalls}\slides{12}
 For a box $\prod_i[a_i,b_i]$, independent $U(a_i,b_i)$ coordinates are uniform.
 Rotations are subtler.
 \begin{itemize}[nosep]
@@ -45,13 +45,13 @@ Rotations are subtler.
 \end{itemize}
 \begin{figure}[H]\centering\includegraphics[width=.7\linewidth]{sphere_sampling.png}\caption{Uniform angles (left) vs.\ uniform on the sphere (right).}\label{fig:sphere}\end{figure}
 
-\subsection{The narrow-passage problem}\slides{15}
+\subsection{The narrow-passage problem}\slides{13}
 A uniform sample lands in a region $A$ with probability $\leb(A)/\leb(\Cs)$.
 A corridor of width $w$ in $d$ dimensions has volume $\propto w^{d-1}$ in its cross-section directions. It is almost never sampled, and the roadmap splits into components (\cref{fig:narrow}).
 The probabilistic-completeness bound in \Cref{sec:prm-pc} makes this quantitative.
 \begin{figure}[H]\centering\includegraphics[width=.45\linewidth]{narrow_passage.png}\caption{Uniform PRM in a narrow-passage map. Colours are connected components.}\label{fig:narrow}\end{figure}
 
-\subsection{Biased samplers}\slides{16}
+\subsection{Biased samplers}\slides{14}
 \begin{itemize}[nosep]
 \item \emph{Gaussian sampling} \cite{boor1999gaussian}: draw $q$ and $q'=q+\mathcal{N}(0,\sigma^2I)$. Keep the free one if exactly one of them is free. Samples gather near $\partial\Cobs$.
 \item \emph{Bridge test} \cite{hsu2003bridge}: draw colliding $q,q'$ at distance about $\sigma$. Keep the midpoint if it is free. This happens mostly inside narrow passages.
@@ -59,28 +59,28 @@ The probabilistic-completeness bound in \Cref{sec:prm-pc} makes this quantitativ
 Purely biased samplers can lose completeness, because their density can vanish in open regions. Mixing in a fraction of uniform samples restores it.
 \begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{biased_samplers.png}\caption{Uniform, Gaussian and bridge-test samples on the same map.}\end{figure}
 
-\subsection{Quasi-random and grid sampling}\slides{17}
+\subsection{Quasi-random and grid sampling}\slides{15}
 The \emph{dispersion} of a point set $P$ is $\delta(P)=\sup_{x\in\Cs}\min_{p\in P}\|x-p\|$. It is the radius of the largest empty ball.
 Random points have dispersion $O\big((\log n/n)^{1/d}\big)$.
 Low-discrepancy sequences (Halton, Sobol) reach $O(n^{-1/d})$ and avoid clumps (\cref{fig:halton}).
 Deterministic sequences make a planner \emph{resolution complete} rather than probabilistically complete \cite{lavalle2006planning}.
 \begin{figure}[H]\centering\includegraphics[width=.65\linewidth]{halton.png}\caption{256 pseudo-random vs.\ 256 Halton points.}\label{fig:halton}\end{figure}
 
-\section{Local planner}\slides{18}
+\section{Local planner}\slides{16}
 The local planner $\Delta(q,q')$ returns a candidate motion.
 For holonomic robots in $\mathbb{R}^d$ this is the segment $(1-t)q+tq'$.
 For nonholonomic systems it may be a Reeds--Shepp or Dubins curve.
 We want it \emph{deterministic}, so only pairs are stored, and \emph{fast}, because it runs for every candidate edge.
 Path quality is recovered later by smoothing (\Cref{sec:shortcut}).
 
-\section{Edge collision checking}\label{sec:edgecheck}\slides{19}
+\section{Edge collision checking}\label{sec:edgecheck}\slides{16}
 In general a motion is checked at a discrete resolution $\epsilon$. Thin obstacles narrower than $\epsilon$ can be missed (\cref{fig:edge}).
 Testing points in bisection (van der Corput) order finds collisions sooner on average than testing them left to right.
 For axis-aligned boxes, which is what our benchmark uses, an \emph{exact} test exists.
 The slab method intersects the segment's parameter interval with each axis slab in $O(d)$ per box. It therefore costs $O(md)$ for $m$ boxes and cannot miss a thin wall (\Cref{sec:impl-cc}).
 \begin{figure}[H]\centering\includegraphics[width=.55\linewidth]{edge_resolution.png}\caption{Too coarse a resolution misses a thin wall.}\label{fig:edge}\end{figure}
 
-\section{Distance metrics}\slides{20}
+\section{Distance metrics}
 \begin{itemize}[nosep]
 \item In $\mathbb{R}^d$: Euclidean $\|q-q'\|_2$, which we use.
 \item In $SE(2)$: $\sqrt{\Delta x^2+\Delta y^2}+w\,|\Delta\theta|_{\mathrm{wrap}}$.
@@ -88,30 +88,30 @@ The slab method intersects the segment's parameter interval with each axis slab 
 \end{itemize}
 The metric determines both neighbourhoods and the cost function. For asymptotic optimality it must be consistent with the cost $c$.
 
-\section{Nearest neighbours and kd-trees}\label{sec:kdtree}\slides{21--22}
+\section{Nearest neighbours and kd-trees}\label{sec:kdtree}\slides{17--18}
 Brute force costs $O(nd)$ per query, which is $O(n^2d)$ for the whole roadmap.
-A kd-tree \cite{bentley1975kdtree} recursively splits at the median of one coordinate, cycling through the axes.
+A kd-tree \cite{bentley1975kdtree} recursively splits at the median of one coordinate. The classic tree cycles through the axes; ours splits the axis of widest spread (\Cref{ch:impl}).
 A query descends to a leaf. It then backtracks into a sibling subtree only if the current search ball crosses that subtree's splitting plane.
-For points in general position and fixed $d$, the expected nearest-neighbour time is $O(\log n)$ \cite{friedman1977kdtree}. The worst case is $O(dn^{1-1/d})$.
+For points in general position and fixed $d$, the expected nearest-neighbour time is $O(\log n)$ \cite{friedman1977kdtree}. In the worst case a query visits every leaf, $O(dn)$.
 Radius and $k$-NN queries add $O(k)$ for the reported points.
 Because the backtracking region grows like $2^d$, kd-trees degrade towards linear time for $d\gtrsim10$. Large planners then use approximate methods such as GNAT or random-projection trees.
 \begin{table}[H]\centering\caption{kd-tree operations.}\begin{tabular}{lll}\toprule Operation&Expected cost&Note\\\midrule
-Build&$O(n\log n)$&median split\\ Insert&$O(\log n)$&unbalanced; rebuild periodically\\
-NN&$O(\log n)$&$O(dn^{1-1/d})$ worst case\\ $k$-NN / radius&$O(\log n+k)$&\\\bottomrule\end{tabular}\end{table}
+Build&$O(n\log n)$&median split\\ Insert&$O(\log n)$&unbalanced; we use the logarithmic method instead\\
+NN&$O(\log n)$&$O(dn)$ worst case\\ $k$-NN / radius&$O(\log n+k)$&\\\bottomrule\end{tabular}\end{table}
 
-\section{Expansion phase}\slides{23}
+\section{Expansion phase}\slides{19}
 Kavraki et al.\ give each node $v$ a weight $w(v)$. The weight grows with the failure ratio of connection attempts from $v$, or shrinks with the number of nodes near $v$ or $v$'s distance to other components.
 Nodes are chosen with probability $w(v)/\sum w$.
 From the chosen node a \emph{random bounce walk} moves in a random direction until it hits $\Cobs$, then picks a new direction. The visited endpoints are added as new nodes and connected.
 This focuses effort on difficult regions without any geometric model.
 
-\section{Query phase}\slides{24}
+\section{Query phase}\slides{20}
 Connect $\xs$ and $\xg$ to their $k$ nearest roadmap vertices, using several rather than one for robustness.
 Then run A$^*$ with $h(q)=\|q-\xg\|$.
 This $h$ is admissible and consistent, because edge costs are Euclidean lengths and the triangle inequality holds. A$^*$ therefore returns the shortest path \emph{in $G$}.
 That path is optimal in $\Cfree$ only as far as $G$ approximates it. This is the topic of \Cref{sec:prm-ao}.
 
-\section{When the query fails}\slides{25}
+\section{When the query fails}
 \begin{itemize}[nosep]
 \item Grow the roadmap incrementally instead of restarting.
 \item Interleave learning and querying.
@@ -119,21 +119,21 @@ That path is optimal in $\Cfree$ only as far as $G$ approximates it. This is the
 \end{itemize}
 Lazy evaluation is the ancestor of the lazy edge checking in BIT$^*$ (\Cref{sec:bitstar}).
 
-\section{Probabilistic completeness}\label{sec:prm-pc}\slides{26}
+\section{Probabilistic completeness}\label{sec:prm-pc}\slides{21}
 \begin{theorem}[Kavraki, Kolountzakis and Latombe \cite{kavraki1996analysis}]
 Let $\sigma$ be a solution path of length $L$ with clearance $\rho>0$. Suppose a uniform PRM joins every pair of samples within distance $\rho$.
 Then
 \[ \Pr[\text{PRM fails after $n$ samples}]\le\Big\lceil\tfrac{2L}{\rho}\Big\rceil\,e^{-\sigma_\rho n},\qquad \sigma_\rho=\frac{\zeta_d(\rho/4)^d}{\leb(\Cfree)}. \]
 \end{theorem}
 \begin{proof}
-Place $M=\lceil2L/\rho\rceil$ points $y_1,\dots,y_M$ along $\sigma$, consecutive ones at most $\rho/2$ apart, and let $B_i=B(y_i,\rho/4)$. Since the clearance is $\rho$, $B(y_i,\rho)\subset\Cfree$.
-Suppose every $B_i$ contains a sample $x_i$. Then $\|x_i-x_{i+1}\|\le\rho/4+\rho/2+\rho/4=\rho$, so the planner tries the edge.
+Let $M=\lceil2L/\rho\rceil$ and place points $y_0=\xs,y_1,\dots,y_M=\xg$ along $\sigma$, consecutive ones at most $\rho/2$ apart. Let $B_i=B(y_i,\rho/4)$ for $0<i<M$. Since the clearance is $\rho$, $B(y_i,\rho)\subset\Cfree$.
+Suppose every $B_i$ contains a sample $x_i$, and set $x_0=\xs$, $x_M=\xg$. Then $\|x_i-x_{i+1}\|\le\rho/4+\rho/2+\rho/4=\rho$, so the planner tries the edge.
 Both endpoints lie in the convex ball $B(y_i,3\rho/4)\subset\Cfree$, so the segment is free and all consecutive samples connect.
-All $n$ samples miss a given ball with probability $(1-\sigma_\rho)^n\le e^{-\sigma_\rho n}$. The union bound over the $M$ balls gives the claim.
+All $n$ samples miss a given ball with probability $(1-\sigma_\rho)^n\le e^{-\sigma_\rho n}$. The union bound over the $M-1<M$ balls gives the claim.
 \end{proof}
 The bound decays exponentially in $n$, but its rate is $\sigma_\rho\propto\rho^d$. Narrow passages (small $\rho$) in high $d$ need exponentially many samples.
 
-\section{PRM is not asymptotically optimal}\label{sec:prm-ao}\slides{27}
+\section{PRM is not asymptotically optimal}\label{sec:prm-ao}\slides{22}
 Karaman and Frazzoli \cite{karaman2011sampling} prove three results.
 \begin{enumerate}[nosep]
 \item The original PRM is not asymptotically optimal. Because it never connects vertices already in the same component, $G$ is a forest and the first route is kept forever.
@@ -141,7 +141,7 @@ Karaman and Frazzoli \cite{karaman2011sampling} prove three results.
 \item sPRM with fixed $r$ is asymptotically optimal, but every vertex has $\Theta(n)$ neighbours, so construction costs $\Theta(n^2)$ collision checks.
 \end{enumerate}
 
-\section{PRM$^*$}\label{sec:prmstar}\slides{28}
+\section{PRM$^*$}\label{sec:prmstar}\slides{23}
 PRM$^*$ connects each vertex to every vertex within
 \[ r_n=\gamma_{\mathrm{PRM}}\Big(\frac{\log n}{n}\Big)^{1/d},\qquad \gamma_{\mathrm{PRM}}>2\Big(1+\frac1d\Big)^{1/d}\Big(\frac{\leb(\Cfree)}{\zeta_d}\Big)^{1/d}, \]
 where $\zeta_d=\pi^{d/2}/\Gamma(d/2+1)$ is the volume of the unit $d$-ball.
@@ -149,7 +149,7 @@ Equivalently, it uses $k_n=k_{\mathrm{PRM}}\log n$ nearest neighbours with $k_{\
 The expected number of neighbours is $\frac{n\,\zeta_d r_n^d}{\leb(\Cfree)}=\Theta(\log n)$.
 This is the connectivity threshold of random geometric graphs: just enough for the graph to approximate every robust path arbitrarily well, and few enough that construction stays $O(n\log n)$.
 
-\section{Complexity of the PRM family}\slides{29}
+\section{Complexity of the PRM family}\slides{24}
 \begin{table}[H]\centering\caption{PRM family (with a kd-tree; $d$ treated as a constant).}\label{tab:prmcx}
 \begin{tabular}{lcccc}\toprule Variant&neighbours&build time&collision checks&AO\\\midrule
 PRM (components)&$\le k$&$O(n\log n)$&$O(n)$&no\\
@@ -157,7 +157,7 @@ $k$-nearest&$k$&$O(n\log n)$&$O(n)$&no\\
 sPRM (fixed $r$)&$\Theta(n)$&$O(n^2)$&$O(n^2)$&yes\\
 PRM$^*$&$\Theta(\log n)$&$O(n\log n)$&$O(n\log n)$&yes\\\bottomrule\end{tabular}\end{table}
 
-\section{Summary}\slides{30}
+\section{Summary}\slides{25}
 PRM is simple, parallel and reusable across queries. PRM$^*$ adds asymptotic optimality at only a logarithmic overhead.
 Its weaknesses motivate the next chapter:
 \begin{itemize}[nosep]
