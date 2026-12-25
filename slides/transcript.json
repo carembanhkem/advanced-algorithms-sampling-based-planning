@@ -226,12 +226,12 @@
   "kind": "result",
   "part": "PRM",
   "speaker": "Nguyen Nhat Tan",
-  "notes": "We measured our own kd-tree against brute force. At a million points it is eighty-six times faster in two dimensions and fifty-three times in four. But below about sixteen thousand points brute force wins, because the tree has overhead. The gap shrinks with dimension, exactly as the theory warns.",
+  "notes": "We measured our own kd-tree against brute force. At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But up to about four thousand points brute force wins, because the tree has overhead; the crossover lies between four and sixteen thousand. The gap shrinks with dimension, exactly as the theory warns.",
   "who": "Tan",
   "start": 262,
-  "dur": 20,
+  "dur": 23,
   "clicks": 2,
-  "script": "We measured our own kd-tree against brute force.\n\n(CLICK) At a million points it is eighty-six times faster in two dimensions and fifty-three times in four. But below about sixteen thousand points brute force wins, because the tree has overhead.\n\n(CLICK) The gap shrinks with dimension, exactly as the theory warns."
+  "script": "We measured our own kd-tree against brute force.\n\n(CLICK) At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But up to about four thousand points brute force wins, because the tree has overhead; the crossover lies between four and sixteen thousand.\n\n(CLICK) The gap shrinks with dimension, exactly as the theory warns."
  },
  {
   "n": 19,
@@ -241,7 +241,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "The expansion phase targets difficult regions. Nodes with few neighbours or many failed connections get high weight. From such a node we perform a random bounce walk, adding nodes that can bridge separate components.",
   "who": "Tan",
-  "start": 282,
+  "start": 285,
   "dur": 14,
   "clicks": 2,
   "script": "The expansion phase targets difficult regions.\n\n(CLICK) Nodes with few neighbours or many failed connections get high weight.\n\n(CLICK) From such a node we perform a random bounce walk, adding nodes that can bridge separate components."
@@ -254,7 +254,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "To answer a query we connect start and goal to several nearby vertices and run A star with the straight-line heuristic. The result is the shortest path in the graph. Note: that is not the shortest path in configuration space.",
   "who": "Tan",
-  "start": 296,
+  "start": 299,
   "dur": 16,
   "clicks": 2,
   "script": "To answer a query we connect start and goal to several nearby vertices and run A star with the straight-line heuristic.\n\n(CLICK) The result is the shortest path in the graph.\n\n(CLICK) Note: that is not the shortest path in configuration space."
@@ -267,7 +267,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "Why does PRM eventually succeed? Take a solution path with some clearance and cover it with small balls. If every ball holds a sample, consecutive samples connect. Each ball is missed with probability that decays exponentially in n. But the clearance appears to the power d, so narrow passages in high dimension stay hard.",
   "who": "Tan",
-  "start": 312,
+  "start": 315,
   "dur": 22,
   "clicks": 3,
   "script": "Why does PRM eventually succeed?\n\n(CLICK) Take a solution path with some clearance and cover it with small balls.\n\n(CLICK) If every ball holds a sample, consecutive samples connect. Each ball is missed with probability that decays exponentially in n.\n\n(CLICK) But the clearance appears to the power d, so narrow passages in high dimension stay hard."
@@ -280,7 +280,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "More samples do not make PRM optimal. It keeps the first route it finds, and with a fixed number of neighbours its connections stay too local. A fixed radius is optimal but quadratic. The answer is a radius that shrinks slowly.",
   "who": "Tan",
-  "start": 334,
+  "start": 337,
   "dur": 16,
   "clicks": 1,
   "script": "More samples do not make PRM optimal. It keeps the first route it finds, and with a fixed number of neighbours its connections stay too local.\n\n(CLICK) A fixed radius is optimal but quadratic. The answer is a radius that shrinks slowly."
@@ -293,7 +293,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "PRM star connects each vertex to everything within a radius that shrinks like log n over n, to the power one over d. The constant gamma depends on the free volume. This keeps about log n neighbours, the threshold for connectivity, so PRM star is optimal at n log n cost.",
   "who": "Tan",
-  "start": 350,
+  "start": 353,
   "dur": 20,
   "clicks": 2,
   "script": "PRM star connects each vertex to everything within a radius that shrinks like log n over n, to the power one over d.\n\n(CLICK) The constant gamma depends on the free volume.\n\n(CLICK) This keeps about log n neighbours, the threshold for connectivity, so PRM star is optimal at n log n cost."
@@ -306,7 +306,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "In summary, only the fixed radius and PRM star are asymptotically optimal, and only PRM star achieves it at n log n cost.",
   "who": "Tan",
-  "start": 370,
+  "start": 373,
   "dur": 9,
   "clicks": 0,
   "script": "In summary, only the fixed radius and PRM star are asymptotically optimal, and only PRM star achieves it at n log n cost."
@@ -319,7 +319,7 @@
   "speaker": "Nguyen Nhat Tan",
   "notes": "To summarise: PRM is ideal for many queries in one environment. For a single query, though, it wastes effort on a whole roadmap. This motivates tree-based planners. Phi Hong will now take over with the RRT family.",
   "who": "Tan",
-  "start": 379,
+  "start": 382,
   "dur": 15,
   "clicks": 1,
   "script": "To summarise: PRM is ideal for many queries in one environment. For a single query, though, it wastes effort on a whole roadmap.\n\n(CLICK) This motivates tree-based planners. Phi Hong will now take over with the RRT family."
@@ -332,7 +332,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Thank you, Nhat Tan. Now the second family: Rapidly-exploring Random Trees, for single queries.",
   "who": "Hong",
-  "start": 394,
+  "start": 397,
   "dur": 6,
   "clicks": 0,
   "script": "Thank you, Nhat Tan. Now the second family: Rapidly-exploring Random Trees, for single queries."
@@ -343,12 +343,12 @@
   "kind": "figure",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "LaValle's RRT answers one query by growing a tree from the start. Each node has one parent. Once a branch reaches the goal, we follow parent pointers back to the root. No graph search is needed.",
+  "notes": "LaValle's RRT answers one query by growing a tree from the start. Every node except the root has one parent. Once a branch connects to the goal, we follow parent pointers back to the root. No graph search is needed.",
   "who": "Hong",
-  "start": 400,
-  "dur": 14,
+  "start": 403,
+  "dur": 16,
   "clicks": 3,
-  "script": "LaValle's RRT answers one query by growing a tree from the start.\n\n(CLICK) Each node has one parent.\n\n(CLICK) Once a branch reaches the goal, we follow parent pointers back to the root.\n\n(CLICK) No graph search is needed."
+  "script": "LaValle's RRT answers one query by growing a tree from the start.\n\n(CLICK) Every node except the root has one parent.\n\n(CLICK) Once a branch connects to the goal, we follow parent pointers back to the root.\n\n(CLICK) No graph search is needed."
  },
  {
   "n": 28,
@@ -358,7 +358,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "One iteration has four steps. Sample a random configuration. Find the nearest tree node. Steer towards the sample by at most a step eta. If that motion is free, add the new node with the nearest node as its parent.",
   "who": "Hong",
-  "start": 414,
+  "start": 419,
   "dur": 16,
   "clicks": 3,
   "script": "One iteration has four steps.\n\n(CLICK) Sample a random configuration.\n\n(CLICK) Find the nearest tree node. Steer towards the sample by at most a step eta.\n\n(CLICK) If that motion is free, add the new node with the nearest node as its parent."
@@ -369,12 +369,12 @@
   "kind": "code",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "Here is the full algorithm. Its parameters are an iteration budget K, the step eta and the goal bias. It returns the path and the tree, and plotting the tree is the best way to debug a failure.",
+  "notes": "Notice that we check the final segment, even within one step of the goal. The inputs include a budget, the step, and goal bias. When a free segment reaches the exact goal, we return the path. On failure, we can still inspect the tree.",
   "who": "Hong",
-  "start": 430,
-  "dur": 15,
-  "clicks": 2,
-  "script": "Here is the full algorithm.\n\n(CLICK) Its parameters are an iteration budget K, the step eta and the goal bias.\n\n(CLICK) It returns the path and the tree, and plotting the tree is the best way to debug a failure."
+  "start": 435,
+  "dur": 18,
+  "clicks": 3,
+  "script": "Notice that we check the final segment, even within one step of the goal.\n\n(CLICK) The inputs include a budget, the step, and goal bias.\n\n(CLICK) When a free segment reaches the exact goal, we return the path.\n\n(CLICK) On failure, we can still inspect the tree."
  },
  {
   "n": 30,
@@ -382,12 +382,12 @@
   "kind": "compare",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "Two knobs matter most. The step eta: too large and motions keep colliding, too small and we need many iterations. And the goal bias: sometimes we sample the goal itself, which pulls the tree towards it.",
+  "notes": "The step eta sets the maximum extension; large steps may collide, and small steps may take longer to make progress. Goal bias sometimes samples the goal itself; in E1 we used five percent for RRT and both star variants before success.",
   "who": "Hong",
-  "start": 445,
-  "dur": 14,
+  "start": 453,
+  "dur": 16,
   "clicks": 1,
-  "script": "Two knobs matter most. The step eta: too large and motions keep colliding, too small and we need many iterations.\n\n(CLICK) And the goal bias: sometimes we sample the goal itself, which pulls the tree towards it."
+  "script": "The step eta sets the maximum extension; large steps may collide, and small steps may take longer to make progress.\n\n(CLICK) Goal bias sometimes samples the goal itself; in E1 we used five percent for RRT and both star variants before success."
  },
  {
   "n": 31,
@@ -395,12 +395,12 @@
   "kind": "figure",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "Why is RRT rapidly exploring? A node is extended exactly when the sample falls in its Voronoi cell. Frontier nodes own huge cells, shown dark, so the tree is pulled into unexplored space.",
+  "notes": "A sample selects the node in whose Voronoi cell it lands. For uniform draws, a bigger cell inside the domain means more chances to extend. Frontier nodes tend to have big cells, so the tree is pulled into unexplored space. We still have to check that the motion is free.",
   "who": "Hong",
-  "start": 459,
-  "dur": 13,
-  "clicks": 2,
-  "script": "Why is RRT rapidly exploring?\n\n(CLICK) A node is extended exactly when the sample falls in its Voronoi cell.\n\n(CLICK) Frontier nodes own huge cells, shown dark, so the tree is pulled into unexplored space."
+  "start": 469,
+  "dur": 20,
+  "clicks": 3,
+  "script": "A sample selects the node in whose Voronoi cell it lands.\n\n(CLICK) For uniform draws, a bigger cell inside the domain means more chances to extend.\n\n(CLICK) Frontier nodes tend to have big cells, so the tree is pulled into unexplored space.\n\n(CLICK) We still have to check that the motion is free."
  },
  {
   "n": 32,
@@ -408,12 +408,12 @@
   "kind": "compare",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT is probabilistically complete. But it is not asymptotically optimal: edges never change, so the first zig-zag path is kept forever.",
+  "notes": "RRT is probabilistically complete under the usual geometric assumptions: a path with clearance and a sampler that can explore the domain. This is not a guarantee of optimal cost even if the tree keeps growing; our implementation returns the first path.",
   "who": "Hong",
-  "start": 472,
-  "dur": 8,
+  "start": 489,
+  "dur": 16,
   "clicks": 1,
-  "script": "RRT is probabilistically complete.\n\n(CLICK) But it is not asymptotically optimal: edges never change, so the first zig-zag path is kept forever."
+  "script": "RRT is probabilistically complete under the usual geometric assumptions: a path with clearance and a sampler that can explore the domain.\n\n(CLICK) This is not a guarantee of optimal cost even if the tree keeps growing; our implementation returns the first path."
  },
  {
   "n": 33,
@@ -423,7 +423,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "RRT-Connect grows two trees, from the start and from the goal. Each iteration extends one tree, then greedily connects the other tree to the new node, and the trees swap roles. It is still one of the fastest planners for a first solution, and it is OMPL's baseline in our project.",
   "who": "Hong",
-  "start": 480,
+  "start": 505,
   "dur": 20,
   "clicks": 2,
   "script": "RRT-Connect grows two trees, from the start and from the goal.\n\n(CLICK) Each iteration extends one tree, then greedily connects the other tree to the new node, and the trees swap roles.\n\n(CLICK) It is still one of the fastest planners for a first solution, and it is OMPL's baseline in our project."
@@ -436,7 +436,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "EXTEND returns one of three states: reached, advanced, or trapped. CONNECT repeats EXTEND while the state is advanced.",
   "who": "Hong",
-  "start": 500,
+  "start": 525,
   "dur": 7,
   "clicks": 1,
   "script": "EXTEND returns one of three states: reached, advanced, or trapped.\n\n(CLICK) CONNECT repeats EXTEND while the state is advanced."
@@ -447,12 +447,12 @@
   "kind": "code",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "If the extension did not fail, we connect the other tree to the new node. If it reaches it, the trees meet and we join the two halves. The greedy connect is fast, but the guarantees are those of RRT.",
+  "notes": "If the extension succeeds, we connect the other tree to the new node. At the meeting state we join the halves in start-to-goal order, even after swapping the trees, and drop the duplicate state. Connect also stops at the time limit. This gives a first path, not a guarantee of optimal cost.",
   "who": "Hong",
-  "start": 507,
-  "dur": 16,
+  "start": 532,
+  "dur": 21,
   "clicks": 2,
-  "script": "If the extension did not fail, we connect the other tree to the new node.\n\n(CLICK) If it reaches it, the trees meet and we join the two halves.\n\n(CLICK) The greedy connect is fast, but the guarantees are those of RRT."
+  "script": "If the extension succeeds, we connect the other tree to the new node.\n\n(CLICK) At the meeting state we join the halves in start-to-goal order, even after swapping the trees, and drop the duplicate state. Connect also stops at the time limit.\n\n(CLICK) This gives a first path, not a guarantee of optimal cost."
  },
  {
   "n": 36,
@@ -460,12 +460,12 @@
   "kind": "figure",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT paths are jagged, but shortcutting helps cheaply. If two path points can be joined by a free segment, we skip everything between them. The result is shorter and smoother, but not optimal.",
+  "notes": "RRT paths can be jagged. If two waypoints can be joined by a free segment, we skip everything between them. By the triangle inequality, that cannot make the path longer, but it does not guarantee an optimum. E1 compares the planners without these shortcuts.",
   "who": "Hong",
-  "start": 523,
-  "dur": 13,
-  "clicks": 2,
-  "script": "RRT paths are jagged, but shortcutting helps cheaply.\n\n(CLICK) If two path points can be joined by a free segment, we skip everything between them.\n\n(CLICK) The result is shorter and smoother, but not optimal."
+  "start": 553,
+  "dur": 18,
+  "clicks": 3,
+  "script": "RRT paths can be jagged.\n\n(CLICK) If two waypoints can be joined by a free segment, we skip everything between them.\n\n(CLICK) By the triangle inequality, that cannot make the path longer, but it does not guarantee an optimum.\n\n(CLICK) E1 compares the planners without these shortcuts."
  },
  {
   "n": 37,
@@ -473,12 +473,12 @@
   "kind": "formula",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT star makes RRT asymptotically optimal. Each node stores its cost-to-come, the cost of its tree path from the start. Sampling, nearest and steer are unchanged. Only adding the node changes: it looks at all nodes within a radius, chooses a parent, and rewires.",
+  "notes": "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. We revisit earlier goal connections after rewiring.",
   "who": "Hong",
-  "start": 536,
+  "start": 571,
   "dur": 18,
   "clicks": 3,
-  "script": "RRT star makes RRT asymptotically optimal.\n\n(CLICK) Each node stores its cost-to-come, the cost of its tree path from the start.\n\n(CLICK) Sampling, nearest and steer are unchanged.\n\n(CLICK) Only adding the node changes: it looks at all nodes within a radius, chooses a parent, and rewires."
+  "script": "RRT star stores the cost of each tree path from the start.\n\n(CLICK) Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex.\n\n(CLICK) It chooses the cheapest feasible parent, then rewires neighbours.\n\n(CLICK) We revisit earlier goal connections after rewiring."
  },
  {
   "n": 38,
@@ -486,12 +486,12 @@
   "kind": "figure-wide",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "First, choose parent: among the neighbours, q new connects to the one with the lowest cost through it, not simply the nearest. Second, rewire: any neighbour that becomes cheaper through q new switches its parent to q new, so the structure stays a tree.",
+  "notes": "First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free. An ancestor cannot be rewired under its descendant: the ancestor already costs no more.",
   "who": "Hong",
-  "start": 554,
+  "start": 589,
   "dur": 18,
   "clicks": 1,
-  "script": "First, choose parent: among the neighbours, q new connects to the one with the lowest cost through it, not simply the nearest.\n\n(CLICK) Second, rewire: any neighbour that becomes cheaper through q new switches its parent to q new, so the structure stays a tree."
+  "script": "First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free.\n\n(CLICK) An ancestor cannot be rewired under its descendant: the ancestor already costs no more."
  },
  {
   "n": 39,
@@ -499,12 +499,12 @@
   "kind": "code",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "The first loop keeps the cheapest free parent. The second loop switches parents whenever going through q new is cheaper. Because every cost equals its parent's cost plus the edge, a rewire must update the whole subtree.",
+  "notes": "The first loop chooses a parent, and the second loop rewires. We start with the checked nearest extension and look only for a cheaper free parent. We rewire neighbours only when the edge is free and the cost invariant permits a lower cost. After a rewire we update the whole subtree.",
   "who": "Hong",
-  "start": 572,
-  "dur": 15,
-  "clicks": 2,
-  "script": "The first loop keeps the cheapest free parent.\n\n(CLICK) The second loop switches parents whenever going through q new is cheaper.\n\n(CLICK) Because every cost equals its parent's cost plus the edge, a rewire must update the whole subtree."
+  "start": 607,
+  "dur": 20,
+  "clicks": 3,
+  "script": "The first loop chooses a parent, and the second loop rewires.\n\n(CLICK) We start with the checked nearest extension and look only for a cheaper free parent.\n\n(CLICK) We rewire neighbours only when the edge is free and the cost invariant permits a lower cost.\n\n(CLICK) After a rewire we update the whole subtree."
  },
  {
   "n": 40,
@@ -512,12 +512,12 @@
   "kind": "formula",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "The radius follows the same law as PRM star, capped by the step. It gives about log n neighbours, so n samples cost n log n. The constant gamma must exceed a bound; later we show what happens when it does not.",
+  "notes": "The radius limits which neighbours we consider. We implement the original rule, capped by the step. The uniform point model suggests about log n candidates, but sorting, index operations and rewiring add work. The later proof uses a more slowly shrinking radius; our ablation measures costs at fixed budgets.",
   "who": "Hong",
-  "start": 587,
-  "dur": 17,
-  "clicks": 2,
-  "script": "The radius follows the same law as PRM star, capped by the step.\n\n(CLICK) It gives about log n neighbours, so n samples cost n log n.\n\n(CLICK) The constant gamma must exceed a bound; later we show what happens when it does not."
+  "start": 627,
+  "dur": 20,
+  "clicks": 3,
+  "script": "The radius limits which neighbours we consider.\n\n(CLICK) We implement the original rule, capped by the step.\n\n(CLICK) The uniform point model suggests about log n candidates, but sorting, index operations and rewiring add work.\n\n(CLICK) The later proof uses a more slowly shrinking radius; our ablation measures costs at fixed budgets."
  },
  {
   "n": 41,
@@ -525,12 +525,12 @@
   "kind": "figure-wide",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "On the same map, RRT's tree is chaotic and its path jagged, while RRT star grows straight rays from the start. In our runs on two-dimensional clutter, RRT ends fifty-six percent above the true optimum, RRT star less than one percent. The price: almost three hundred times more motion checks.",
+  "notes": "The map illustrates how rewiring removes detours. The callouts use separate E1 trials on two-dimensional clutter. RRT ends 56.4 percent above the exact optimum, RRT star 0.9 percent; RRT star makes about 148 times as many collision checks.",
   "who": "Hong",
-  "start": 604,
-  "dur": 20,
+  "start": 647,
+  "dur": 15,
   "clicks": 2,
-  "script": "On the same map, RRT's tree is chaotic and its path jagged, while RRT star grows straight rays from the start.\n\n(CLICK) In our runs on two-dimensional clutter, RRT ends fifty-six percent above the true optimum, RRT star less than one percent.\n\n(CLICK) The price: almost three hundred times more motion checks."
+  "script": "The map illustrates how rewiring removes detours.\n\n(CLICK) The callouts use separate E1 trials on two-dimensional clutter.\n\n(CLICK) RRT ends 56.4 percent above the exact optimum, RRT star 0.9 percent; RRT star makes about 148 times as many collision checks."
  },
  {
   "n": 42,
@@ -538,12 +538,12 @@
   "kind": "stats",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "Asymptotic optimality is a statement about infinity. In our four-dimensional clutter runs, RRT star is still twenty percent above the optimum after ten seconds, and the gap grows with dimension. The reason: after a first solution, most uniform samples land where they cannot help. Informed sampling attacks exactly this.",
+  "notes": "Asymptotic optimality says nothing about a ten-second run. In four-dimensional clutter, RRT star ends twenty-one point eight percent above the best known reference, not the exact optimum. Compare that with zero point nine percent above the exact optimum in two-dimensional clutter; informed sampling targets the small region that can contain a better path.",
   "who": "Hong",
-  "start": 624,
-  "dur": 20,
+  "start": 662,
+  "dur": 21,
   "clicks": 2,
-  "script": "Asymptotic optimality is a statement about infinity.\n\n(CLICK) In our four-dimensional clutter runs, RRT star is still twenty percent above the optimum after ten seconds, and the gap grows with dimension. The reason: after a first solution, most uniform samples land where they cannot help.\n\n(CLICK) Informed sampling attacks exactly this."
+  "script": "Asymptotic optimality says nothing about a ten-second run.\n\n(CLICK) In four-dimensional clutter, RRT star ends twenty-one point eight percent above the best known reference, not the exact optimum.\n\n(CLICK) Compare that with zero point nine percent above the exact optimum in two-dimensional clutter; informed sampling targets the small region that can contain a better path."
  },
  {
   "n": 43,
@@ -553,7 +553,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Informed RRT star samples only where improvement is possible. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is an ellipse with start and goal as foci, and it shrinks as the solution improves.",
   "who": "Hong",
-  "start": 644,
+  "start": 683,
   "dur": 24,
   "clicks": 3,
   "script": "Informed RRT star samples only where improvement is possible.\n\n(CLICK) The straight-line distance from start to x plus x to goal is a lower bound on any path through x.\n\n(CLICK) The informed set keeps states where this bound beats the current best cost.\n\n(CLICK) It is an ellipse with start and goal as foci, and it shrinks as the solution improves."
@@ -566,7 +566,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best. So x is in the informed set, and states outside can never help.",
   "who": "Hong",
-  "start": 668,
+  "start": 707,
   "dur": 18,
   "clicks": 2,
   "script": "The proof is short.\n\n(CLICK) If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best.\n\n(CLICK) So x is in the informed set, and states outside can never help."
@@ -577,12 +577,12 @@
   "kind": "formula",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "We do not use rejection sampling, which becomes hopeless. We draw a uniform point in the unit ball, stretch it to the ellipsoid's radii, rotate it onto the start-goal line and translate it to the centre. Every sample lands inside the informed set.",
+  "notes": "We want uniform targets in the part of the ellipsoid within the planning box. Start with a uniform unit-ball draw, then stretch it along the principal axes. Rotate onto the start-goal line and translate to the midpoint; reject draws outside the box, or propose from the box itself if it has the smaller volume.",
   "who": "Hong",
-  "start": 686,
-  "dur": 17,
+  "start": 725,
+  "dur": 22,
   "clicks": 2,
-  "script": "We do not use rejection sampling, which becomes hopeless.\n\n(CLICK) We draw a uniform point in the unit ball, stretch it to the ellipsoid's radii, rotate it onto the start-goal line and translate it to the centre.\n\n(CLICK) Every sample lands inside the informed set."
+  "script": "We want uniform targets in the part of the ellipsoid within the planning box.\n\n(CLICK) Start with a uniform unit-ball draw, then stretch it along the principal axes.\n\n(CLICK) Rotate onto the start-goal line and translate to the midpoint; reject draws outside the box, or propose from the box itself if it has the smaller volume."
  },
  {
   "n": 46,
@@ -590,12 +590,12 @@
   "kind": "chart",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "How much does this help? The informed set's volume has a closed form, so we know the chance that a uniform sample is useful. Near the optimum it is one in fifteen in two dimensions, but one in fifteen hundred in four, and it keeps falling exponentially. We checked the formula by simulation and it matches.",
+  "notes": "The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals. At a cost of one point zero five times the straight-line bound, the hit rate is about one in fifteen in two dimensions. In four dimensions it is about one in fifteen hundred. A hit is not necessarily a better path.",
   "who": "Hong",
-  "start": 703,
-  "dur": 22,
+  "start": 747,
+  "dur": 28,
   "clicks": 2,
-  "script": "How much does this help?\n\n(CLICK) The informed set's volume has a closed form, so we know the chance that a uniform sample is useful. Near the optimum it is one in fifteen in two dimensions, but one in fifteen hundred in four, and it keeps falling exponentially.\n\n(CLICK) We checked the formula by simulation and it matches."
+  "script": "The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals.\n\n(CLICK) At a cost of one point zero five times the straight-line bound, the hit rate is about one in fifteen in two dimensions.\n\n(CLICK) In four dimensions it is about one in fifteen hundred. A hit is not necessarily a better path."
  },
  {
   "n": 47,
@@ -603,12 +603,12 @@
   "kind": "code",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "Very little code changes. Until the first solution it is exactly RRT star. Afterwards it samples from the ellipsoid and prunes nodes that can no longer help. The guarantees are the same, but convergence is much faster.",
+  "notes": "After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries. Before that first path, the search rule is the same as RRT star. The focus is on improving the current path, not getting the first one faster. Pruning at the first path and after each five-percent drop since the last prune trades a smaller tree for index rebuilds.",
   "who": "Hong",
-  "start": 725,
-  "dur": 15,
+  "start": 775,
+  "dur": 27,
   "clicks": 3,
-  "script": "Very little code changes.\n\n(CLICK) Until the first solution it is exactly RRT star.\n\n(CLICK) Afterwards it samples from the ellipsoid and prunes nodes that can no longer help.\n\n(CLICK) The guarantees are the same, but convergence is much faster."
+  "script": "After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries.\n\n(CLICK) Before that first path, the search rule is the same as RRT star.\n\n(CLICK) The focus is on improving the current path, not getting the first one faster.\n\n(CLICK) Pruning at the first path and after each five-percent drop since the last prune trades a smaller tree for index rebuilds."
  },
  {
   "n": 48,
@@ -616,25 +616,25 @@
   "kind": "cards",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "BIT star combines sampling with heuristic search. Samples arrive in batches and form an implicit graph. Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily. New batches come from the informed set.",
+  "notes": "BIT star is related work; we did not implement it. Samples arrive in batches and form an implicit graph. Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily. New batches come from the informed set.",
   "who": "Hong",
-  "start": 740,
-  "dur": 16,
+  "start": 802,
+  "dur": 17,
   "clicks": 3,
-  "script": "BIT star combines sampling with heuristic search.\n\n(CLICK) Samples arrive in batches and form an implicit graph.\n\n(CLICK) Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily.\n\n(CLICK) New batches come from the informed set."
+  "script": "BIT star is related work; we did not implement it.\n\n(CLICK) Samples arrive in batches and form an implicit graph.\n\n(CLICK) Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily.\n\n(CLICK) New batches come from the informed set."
  },
  {
   "n": 49,
-  "title": "State of the art",
+  "title": "Selected related planners",
   "kind": "table",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "Current research builds on these ideas. AIT star and EIT star learn a better heuristic with a reverse search. VAMP shows engineering matters: vectorised checking is hundreds of times faster, which FCIT star exploits.",
+  "notes": "These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph.",
   "who": "Hong",
-  "start": 756,
-  "dur": 14,
+  "start": 819,
+  "dur": 16,
   "clicks": 0,
-  "script": "Current research builds on these ideas. AIT star and EIT star learn a better heuristic with a reverse search. VAMP shows engineering matters: vectorised checking is hundreds of times faster, which FCIT star exploits."
+  "script": "These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph."
  },
  {
   "n": 50,
@@ -642,12 +642,12 @@
   "kind": "table",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "All tree planners have the same asymptotic time with a kd-tree. So the practical differences come from constants: how many samples are useful and how many collision checks we do. That is what we measured.",
+  "notes": "Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star.",
   "who": "Hong",
-  "start": 770,
-  "dur": 14,
+  "start": 835,
+  "dur": 12,
   "clicks": 0,
-  "script": "All tree planners have the same asymptotic time with a kd-tree. So the practical differences come from constants: how many samples are useful and how many collision checks we do. That is what we measured."
+  "script": "Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star."
  },
  {
   "n": 51,
@@ -657,7 +657,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Now our project: we implemented four planners and compared them against OMPL.",
   "who": "Hong",
-  "start": 784,
+  "start": 847,
   "dur": 5,
   "clicks": 0,
   "script": "Now our project: we implemented four planners and compared them against OMPL."
@@ -668,90 +668,90 @@
   "kind": "setup",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "We built three problem classes: random clutter, a narrow passage, and a bug trap, each in two, three and four dimensions. Five planners, including OMPL's RRT-Connect, ran fifty times per setting: two thousand two hundred and fifty runs. In two dimensions we know the exact optimum from a visibility graph.",
+  "notes": "We used clutter, narrow passage and bug trap in two, three and four dimensions. At each setting, five planners ran five times on each of ten held-out instances: 2,250 runs in total, with budgets of two, five or ten seconds by dimension. A visibility graph gives the exact 2D optimum; higher dimensions use the best cost found. We report medians and interquartile ranges and rank timeouts last in the Holm-adjusted comparisons.",
   "who": "Hong",
-  "start": 789,
-  "dur": 20,
+  "start": 852,
+  "dur": 28,
   "clicks": 2,
-  "script": "We built three problem classes: random clutter, a narrow passage, and a bug trap, each in two, three and four dimensions.\n\n(CLICK) Five planners, including OMPL's RRT-Connect, ran fifty times per setting: two thousand two hundred and fifty runs.\n\n(CLICK) In two dimensions we know the exact optimum from a visibility graph."
+  "script": "We used clutter, narrow passage and bug trap in two, three and four dimensions.\n\n(CLICK) At each setting, five planners ran five times on each of ten held-out instances: 2,250 runs in total, with budgets of two, five or ten seconds by dimension. A visibility graph gives the exact 2D optimum; higher dimensions use the best cost found.\n\n(CLICK) We report medians and interquartile ranges and rank timeouts last in the Holm-adjusted comparisons."
  },
  {
   "n": 53,
-  "title": "Live demo: one bug-trap problem, 2 seconds each",
+  "title": "Live demo: one 2D bug trap, 2 seconds each",
   "kind": "demo",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "Let me first show it running. (DEMO) In two seconds, RRT and RRT-Connect stop at long paths, while RRT star and Informed RRT star come within two percent of the optimum. Now the full results.",
+  "notes": "This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner (DEMO). The saved cost ratios in planner order are 1.913, 1.661, 1.030 and 1.015. This is one illustration, and the timed costs can vary when we run it live.",
   "who": "Hong",
-  "start": 809,
-  "dur": 39,
+  "start": 880,
+  "dur": 47,
   "clicks": 1,
-  "script": "Let me first show it running. (DEMO) In two seconds, RRT and RRT-Connect stop at long paths, while RRT star and Informed RRT star come within two percent of the optimum.\n\n(CLICK) Now the full results."
+  "script": "This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner (DEMO).\n\n(CLICK) The saved cost ratios in planner order are 1.913, 1.661, 1.030 and 1.015. This is one illustration, and the timed costs can vary when we run it live."
  },
  {
   "n": 54,
-  "title": "First solution: RRT-Connect is the most reliable",
-  "kind": "result",
-  "part": "Results",
-  "speaker": "Hoang Phi Hong",
-  "notes": "For the first solution, the two-tree planner wins. In the four-dimensional narrow passage, OMPL's RRT-Connect solves every run, ours ninety-four percent, and RRT star eighty percent. OMPL also finds its path five times sooner than RRT star. In open clutter every planner finds a path within milliseconds.",
-  "who": "Hong",
-  "start": 848,
-  "dur": 19,
-  "clicks": 2,
-  "script": "For the first solution, the two-tree planner wins.\n\n(CLICK) In the four-dimensional narrow passage, OMPL's RRT-Connect solves every run, ours ninety-four percent, and RRT star eighty percent. OMPL also finds its path five times sooner than RRT star.\n\n(CLICK) In open clutter every planner finds a path within milliseconds."
- },
- {
-  "n": 55,
-  "title": "Solution quality: only the star planners keep improving",
-  "kind": "result",
-  "part": "Results",
-  "speaker": "Hoang Phi Hong",
-  "notes": "For quality it is the opposite. The flat lines are RRT and RRT-Connect: they stop at their first path. RRT star keeps improving, and Informed RRT star improves fastest: in four-dimensional clutter it ends at one point zero zero two times the best known cost, while RRT star is still twenty percent above. Informed RRT star wins in all nine settings, and every difference is significant.",
-  "who": "Hong",
-  "start": 867,
-  "dur": 26,
-  "clicks": 3,
-  "script": "For quality it is the opposite.\n\n(CLICK) The flat lines are RRT and RRT-Connect: they stop at their first path.\n\n(CLICK) RRT star keeps improving, and Informed RRT star improves fastest: in four-dimensional clutter it ends at one point zero zero two times the best known cost, while RRT star is still twenty percent above.\n\n(CLICK) Informed RRT star wins in all nine settings, and every difference is significant."
- },
- {
-  "n": 56,
-  "title": "Gap to the optimum: the informed advantage grows with d",
+  "title": "First solution: success in the narrow passage",
   "kind": "table",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "Here is the gap to the optimum for every planner. In two-dimensional clutter Informed RRT star ends one tenth of a percent from the exact optimum. In four dimensions its gap is a hundred times smaller than RRT star's. The single-path planners stay thirty to two hundred percent above.",
+  "notes": "In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each. Across E1 we solved 2,144 of 2,250 runs. OMPL was significantly faster than our Connect in that passage, with medians of 0.462 and 1.637 seconds. In clutter all runs solved and the medians ranged from one to eleven milliseconds.",
   "who": "Hong",
-  "start": 893,
-  "dur": 20,
+  "start": 927,
+  "dur": 24,
   "clicks": 3,
-  "script": "Here is the gap to the optimum for every planner.\n\n(CLICK) In two-dimensional clutter Informed RRT star ends one tenth of a percent from the exact optimum.\n\n(CLICK) In four dimensions its gap is a hundred times smaller than RRT star's.\n\n(CLICK) The single-path planners stay thirty to two hundred percent above."
+  "script": "In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each.\n\n(CLICK) Across E1 we solved 2,144 of 2,250 runs.\n\n(CLICK) OMPL was significantly faster than our Connect in that passage, with medians of 0.462 and 1.637 seconds.\n\n(CLICK) In clutter all runs solved and the medians ranged from one to eleven milliseconds."
+ },
+ {
+  "n": 55,
+  "title": "Solution quality after the first path",
+  "kind": "result",
+  "part": "Results",
+  "speaker": "Hoang Phi Hong",
+  "notes": "Each unstarred planner keeps its first path, though a group median can change as more runs solve. In four-dimensional clutter, Informed RRT star finishes at 1.002 times the best known reference. RRT star finishes at 1.218 times that reference. The informed median was lower in all nine timeout-ranked comparisons, significantly in eight; the four-dimensional passage had adjusted p of 0.0878.",
+  "who": "Hong",
+  "start": 951,
+  "dur": 24,
+  "clicks": 3,
+  "script": "Each unstarred planner keeps its first path, though a group median can change as more runs solve.\n\n(CLICK) In four-dimensional clutter, Informed RRT star finishes at 1.002 times the best known reference.\n\n(CLICK) RRT star finishes at 1.218 times that reference.\n\n(CLICK) The informed median was lower in all nine timeout-ranked comparisons, significantly in eight; the four-dimensional passage had adjusted p of 0.0878."
+ },
+ {
+  "n": 56,
+  "title": "Final cost gap to the reference",
+  "kind": "table",
+  "part": "Results",
+  "speaker": "Hoang Phi Hong",
+  "notes": "These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four. In two-dimensional clutter, Informed RRT star ends one tenth of a percent above the exact optimum. In four-dimensional clutter, its reference gap is 0.2 percent versus 21.8 percent for RRT star. The first-solution planners range from 30.2 to 202.9 percent above their references across E1.",
+  "who": "Hong",
+  "start": 975,
+  "dur": 27,
+  "clicks": 3,
+  "script": "These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four.\n\n(CLICK) In two-dimensional clutter, Informed RRT star ends one tenth of a percent above the exact optimum.\n\n(CLICK) In four-dimensional clutter, its reference gap is 0.2 percent versus 21.8 percent for RRT star.\n\n(CLICK) The first-solution planners range from 30.2 to 202.9 percent above their references across E1."
  },
  {
   "n": 57,
-  "title": "Where the time goes: neighbour search, not collisions",
-  "kind": "result",
+  "title": "E2 profile: neighbour queries take the largest share",
+  "kind": "table",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "Where does the time go? Not where textbooks say. With our cheap exact collision test, most time goes into neighbour search: forty-one to sixty-eight percent. Collision checking takes twelve to thirty-three percent, and the informed sampler itself is almost free. That is why a fast kd-tree matters.",
+  "notes": "This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree. Nearest and radius queries together took about forty-two to sixty-eight percent before rounding. Collision checking took twelve to thirty-three percent on boxes. Sampling took one to seven percent; this is not a profile of robot arms.",
   "who": "Hong",
-  "start": 913,
-  "dur": 19,
-  "clicks": 2,
-  "script": "Where does the time go? Not where textbooks say.\n\n(CLICK) With our cheap exact collision test, most time goes into neighbour search: forty-one to sixty-eight percent.\n\n(CLICK) Collision checking takes twelve to thirty-three percent, and the informed sampler itself is almost free. That is why a fast kd-tree matters."
+  "start": 1002,
+  "dur": 20,
+  "clicks": 3,
+  "script": "This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree.\n\n(CLICK) Nearest and radius queries together took about forty-two to sixty-eight percent before rounding.\n\n(CLICK) Collision checking took twelve to thirty-three percent on boxes.\n\n(CLICK) Sampling took one to seven percent; this is not a profile of robot arms."
  },
  {
   "n": 58,
-  "title": "Ablation: the radius bound and informed sampling matter",
-  "kind": "result",
+  "title": "E4 ablation: radius and sampling affect final cost",
+  "kind": "table",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "Finally we switched parts off one at a time, in four-dimensional clutter. Halving the radius constant below the theoretical bound is fatal: the cost stalls at more than twice the optimum, exactly as the theory predicts. Removing informed sampling costs seventeen percent. Everything else barely matters.",
+  "notes": "E4 solved 872 of 960 runs; this table shows the four-dimensional cells. Halving the default gamma raised the clutter median to 2.195 times the reference within ten seconds, not proof of convergence failure. Uniform RRT star, which also disables pruning, finished at 1.212 in clutter. In the passage, brute-force neighbours lowered the median cost to 1.032 and the median first time from 3.726 to 1.368 seconds.",
   "who": "Hong",
-  "start": 932,
-  "dur": 18,
-  "clicks": 2,
-  "script": "Finally we switched parts off one at a time, in four-dimensional clutter.\n\n(CLICK) Halving the radius constant below the theoretical bound is fatal: the cost stalls at more than twice the optimum, exactly as the theory predicts. Removing informed sampling costs seventeen percent.\n\n(CLICK) Everything else barely matters."
+  "start": 1022,
+  "dur": 26,
+  "clicks": 3,
+  "script": "E4 solved 872 of 960 runs; this table shows the four-dimensional cells.\n\n(CLICK) Halving the default gamma raised the clutter median to 2.195 times the reference within ten seconds, not proof of convergence failure.\n\n(CLICK) Uniform RRT star, which also disables pruning, finished at 1.212 in clutter.\n\n(CLICK) In the passage, brute-force neighbours lowered the median cost to 1.032 and the median first time from 3.726 to 1.368 seconds."
  },
  {
   "n": 59,
@@ -759,12 +759,12 @@
   "kind": "conclusion",
   "part": "Results",
   "speaker": "Hoang Phi Hong",
-  "notes": "To conclude. Sampling scales where grids cannot. Two trees find a first path fastest. Rewiring buys optimality, and informed sampling makes it practical in higher dimension, exactly as the theory predicts. Our limits: up to four dimensions, box obstacles, and no BIT star. All code, data and fifty tests are in our repository.",
+  "notes": "Sampling avoids constructing an explicit grid. In the four-dimensional passage, OMPL solved all fifty runs and our Connect solved forty-five. Rewiring brings RRT star within zero point nine percent of the exact optimum in two-dimensional clutter, against 56.4 percent for RRT. Informed RRT star had lower final medians in all nine tests, eight significant; we tested point robots among boxes, not BIT star or robot arms.",
   "who": "Hong",
-  "start": 950,
-  "dur": 21,
+  "start": 1048,
+  "dur": 26,
   "clicks": 3,
-  "script": "To conclude. Sampling scales where grids cannot.\n\n(CLICK) Two trees find a first path fastest.\n\n(CLICK) Rewiring buys optimality, and informed sampling makes it practical in higher dimension, exactly as the theory predicts.\n\n(CLICK) Our limits: up to four dimensions, box obstacles, and no BIT star. All code, data and fifty tests are in our repository."
+  "script": "Sampling avoids constructing an explicit grid.\n\n(CLICK) In the four-dimensional passage, OMPL solved all fifty runs and our Connect solved forty-five.\n\n(CLICK) Rewiring brings RRT star within zero point nine percent of the exact optimum in two-dimensional clutter, against 56.4 percent for RRT.\n\n(CLICK) Informed RRT star had lower final medians in all nine tests, eight significant; we tested point robots among boxes, not BIT star or robot arms."
  },
  {
   "n": 60,
@@ -774,7 +774,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "These are our main references; the full list is in the report. Thank you for watching.",
   "who": "Hong",
-  "start": 971,
+  "start": 1074,
   "dur": 6,
   "clicks": 0,
   "script": "These are our main references; the full list is in the report. Thank you for watching."

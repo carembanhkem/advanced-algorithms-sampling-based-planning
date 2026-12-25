@@ -9,7 +9,7 @@ Our benchmark has a point robot among axis-aligned boxes in $[0,1]^d$, $d\in\{2,
 For $d\ge3$ the general polyhedral case is NP-hard. Their reduction does not directly settle whether axis-aligned boxes are easier, and we do not rely on it.
 We therefore turn to sampling-based approximation, with probabilistic guarantees (\Cref{sec:guarantees}).
 
-\section{Correctness: the informed set}\label{sec:informed-proof}
+\section{Correctness: the informed set}\label{sec:informed-proof}\slides{44}
 \begin{theorem}[Informed-set property \cite{gammell2014informed}]\label{thm:informed}
 Let $\cbest$ be the cost of the current solution, and let $X_{\mathrm{imp}}=\{x\in\Cfree:\exists\,\sigma\ \text{feasible},\ x\in\sigma,\ c(\sigma)<\cbest\}$ be the set of states that lie on some strictly better path.
 Then $X_{\mathrm{imp}}\subseteq\Xf$.
@@ -21,26 +21,27 @@ Every curve is at least as long as the straight segment between its endpoints (t
 Therefore $\hat f(x)\le c(\sigma)<\cbest$, and $x\in\Xf$.
 \end{proof}
 \begin{corollary}
-Samples outside $\Xf$ cannot improve the solution, so restricting new samples to $\Xf$ loses no improving state.
-Pruning vertices with $\hat f(v)>\cbest$ removes only vertices that cannot lie on an improving path.
+No state outside $\Xf$ can lie on a strictly better path, so restricting sampling targets to $\Xf$ excludes no improving state. This is a geometric statement about states, not about every possible extension towards a sample outside $\Xf$.
+In particular, no strictly better path can go through a vertex rejected by the pruning test. Descendants removed with it may still be useful if reached via another route.
 \end{corollary}
 \begin{remark}
 The inclusion is generally strict: with obstacles, part of $\Xf$ is unreachable at cost below $\cbest$. The theorem holds for any admissible $\hat f$.
 Gammell et al.\ \cite{gammell2018informed} show that without further problem knowledge the ellipsoid is the \emph{smallest} such set, i.e.\ it is sharp in obstacle-free space.
-For a goal \emph{region}, the union of ellipsoids over goal states applies.
+For a goal \emph{region}, replace the distance to $\xg$ by the distance to the region; our implementation uses a single goal state.
 \end{remark}
 \paragraph{Correctness of our planners.}
-For RRT$^*$ we maintain the invariants:
+For RRT$^*$, let $G$ be the set of goal parents, including the root if the direct segment is free. Ignoring numerical tolerances, the invariants are:
 \begin{description}[nosep]
 \item[I1] $T$ is a tree rooted at $\xs$, with no cycles and every vertex reachable;
 \item[I2] every edge was validated by \textsc{MotionFree};
 \item[I3] equation \eqref{eq:inv} holds;
-\item[I4] $\cbest=\min\{g(v):v\in V\cap X_{\mathrm{goal}}\}$.
+\item[I4] $\cbest=\min_{v\in G}\bigl(g(v)+\|\xg-v\|\bigr)$ after updating the incumbent, with the empty minimum defined as $+\infty$.
 \end{description}
-Rewiring preserves I1: $x_{\mathrm{new}}$ is a fresh leaf, so making it the parent of $v$ cannot create a cycle.
-\textsc{PropagateCost} restores I3. Our unit tests check I1--I4 after every iteration on random instances (\Cref{sec:tests}).
+Rewiring preserves I1: any ancestor $v$ of $x_{\mathrm{new}}$ has $g(v)\le g(x_{\mathrm{new}})$ by nonnegative edge costs. The strict improvement test therefore cannot rewire an ancestor under $x_{\mathrm{new}}$. This reasoning applies after each rewire, even once the new node is no longer a leaf.
+Collision tests preserve I2, and propagating the cost decrease through the rewired subtree restores I3. Checking all goal parents again, including earlier ones whose costs may have fallen, maintains I4.
+The tests exercise I1--I3, path validity and nonincreasing incumbent costs, rather than asserting I4 at every iteration (\Cref{sec:tests}).
 
-\section{Probability of sampling the informed set}\label{sec:pd}
+\section{Probability of sampling the informed set}\label{sec:pd}\slides{46}
 \begin{proposition}
 The prolate hyperspheroid $\Xf$ in $\mathbb{R}^d$ has
 \[ \leb(\Xf)=\frac{\cbest\big(\cbest^2-\cmin^2\big)^{\frac{d-1}{2}}\,\zeta_d}{2^d},\qquad \zeta_d=\frac{\pi^{d/2}}{\Gamma(\frac d2+1)}. \]
@@ -53,84 +54,80 @@ For a domain $X$ with $\Xf\subseteq X$, a uniform sample lands in $\Xf$ with pro
 \[ P(d)=\frac{\leb(\Xf)}{\leb(X)}. \]
 For $X=[-1,1]^d$ and $\cmin=1$:
 \[ P(d)=\frac{\zeta_d\,\cbest(\cbest^2-1)^{(d-1)/2}}{4^d}. \]
-Since $\zeta_d\to0$ super-exponentially (Stirling: $\zeta_d\approx(2\pi e/d)^{d/2}/\sqrt{\pi d}$), $P(d)$ decays faster than exponentially in $d$. It also goes to $0$ as $\cbest\to\cmin$.
-\Cref{tab:pd} and \cref{fig:pd} give values. When $\Xf$ exceeds $X$ (large $\cbest$ in low $d$), the closed form overestimates, and we report the Monte-Carlo estimate of $\leb(\Xf\cap X)/\leb(X)$ instead.
-Experiment E3 checks the formula against $10^6$-sample Monte Carlo (\Cref{ch:exp}).
-\begin{table}[H]\centering\caption{$P(d)$ for $X=[-1,1]^d$, $\cmin=1$ (exact $\leb(\Xf\cap X)$).}\label{tab:pd}
+Since $\zeta_d\to0$ super-exponentially (Stirling: $\zeta_d\approx(2\pi e/d)^{d/2}/\sqrt{\pi d}$), $P(d)$ decays faster than exponentially in $d$ for fixed $\cbest$ in this setup. For fixed $d\ge2$ it goes to $0$ as $\cbest\to\cmin$.
+For an ellipsoid extending outside $X$, the probability uses $\leb(\Xf\cap X)$ instead of full ellipsoid volume.
+In E3 the foci are $\pm e_1/2$ and the largest semiaxis is $0.75$, so no clipping is needed. \Cref{tab:pd} and \cref{fig:pd} give the analytic values; E3 checks them with $10^6$ uniform draws per dimension (\Cref{sec:e3}).
+\begin{table}[H]\centering\caption{Analytic $P(d)$ for the E3 setup, $X=[-1,1]^d$, $\cmin=1$.}\label{tab:pd}
 \begin{tabular}{lccccc}\toprule $\cbest/\cmin$&$d=2$&$d=3$&$d=4$&$d=6$&$d=10$\\\midrule
 1.50&$3.3\times10^{-1}$&$1.2\times10^{-1}$&$4.0\times10^{-2}$&$3.3\times10^{-3}$&$1.0\times10^{-5}$\\
 1.20&$1.6\times10^{-1}$&$3.5\times10^{-2}$&$6.8\times10^{-3}$&$1.9\times10^{-4}$&$7.3\times10^{-8}$\\
 1.05&$6.6\times10^{-2}$&$7.0\times10^{-3}$&$6.6\times10^{-4}$&$4.5\times10^{-6}$&$9.0\times10^{-11}$\\\bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=.65\linewidth]{informed_probability.png}\caption{$P(d)$ on a log scale.}\label{fig:pd}\end{figure}
 \paragraph{Consequence.}
-The expected number of uniform samples per useful sample is $1/P(d)$. At $d=4$ and $\cbest=1.05\,\cmin$ this is about 1500.
-Direct sampling makes \emph{every} sample useful in the relaxed sense, at $O(d^2)$ cost. This is the source of Informed RRT$^*$'s speed-up, and the speed-up grows with $d$.
+The expected number of uniform draws per hit in $\Xf$ is $1/P(d)$. At $d=4$ and $\cbest=1.05\,\cmin$ this is about 1506.
+Direct ellipsoid sampling avoids these misses in E3's geometry. An accepted target satisfies the heuristic bound but need not be collision-free or improve the current path. The hit-rate calculation is not a prediction of planner speed-up.
 
 \section{Complexity tied to data structures}\label{sec:complexity}
 Let $n$ be the number of vertices, $m$ the number of obstacles and $d$ the dimension.
 \begin{itemize}[nosep]
-\item \textbf{Nearest/Near:} with our kd-tree, \textsc{Nearest} takes $O(\log n)$ expected time.
-\textsc{Near} with $r_n=\gamma(\log n/n)^{1/d}$ returns $k=\Theta(\log n)$ points in expectation, since $\mathbb{E}[k]=n\,\zeta_dr_n^d/\leb(\Cfree)=\gamma^d\zeta_d\log n/\leb(\Cfree)$, so it costs $O(\log n)$.
-Brute force would cost $O(n)$ per query.
+\item \textbf{Nearest/Near:} a balanced static kd-tree takes expected $O(\log n)$ for nearest, or $O(\log n+k)$ to report $k$ radius neighbours, under the usual low-dimensional distribution assumptions. Our dynamic index searches up to $O(\log n)$ static trees, giving $O(\log^2 n+k)$ under the same per-tree assumptions, with $O(\log^2 n)$ amortised insertion (\Cref{ch:impl}). Brute-force nearest or radius queries cost $O(nd)$.
+For $n$ uniform points in $\Cfree$ and a radius ball wholly inside it, $\mathbb{E}[k]=n\,\zeta_dr_n^d/\leb(\Cfree)$. For the uncapped radius in \Cref{sec:rrtstar} this is $\Theta(\log n)$; RRT$^*$ vertices are not independent uniform points, so this is a model, not an invariant.
 \item \textbf{Collision checking:} one exact segment--box test costs $O(d)$, so \textsc{MotionFree} costs $O(md)$.
-\item \textbf{RRT iteration:} $O(\log n+md)$.
-\item \textbf{RRT$^*$ iteration:} $O(\log n)$ for \textsc{Near}, then $O(\log n)$ motion checks at $O(md)$ each, plus \textsc{PropagateCost} over the rewired subtrees. The total is $O(md\log n)$ plus propagation.
-\item \textbf{Informed sampling:} $O(d^2)$ per sample.
-\item \textbf{Pruning:} $O(n)$ per improvement of $\cbest$, which happens $O(\text{\#improvements})$ times.
+\item \textbf{RRT extension:} one nearest query, at most two motion checks (including the goal connection for RRT), and at most one insertion. RRT-Connect can make many such extensions in one iteration.
+\item \textbf{RRT$^*$ iteration:} adds a radius query, $O(k\log(k+1))$ candidate sorting and $O(k+1)$ motion checks. Rewiring also visits affected subtrees and can scan a child list to detach a node. The bookkeeping scans the goal-parent set and reconstructs a path on improvement.
+\item \textbf{Informed sampling and pruning:} $O(d^2)$ per direct proposal, with possible redraws. A pruning pass evaluates the heuristic and filters the tree in $O(nd)$, then rebuilds the kd-tree on the kept vertices ($O(n\log n)$ for fixed $d$).
 \end{itemize}
-Over $n$ iterations RRT$^*$ costs $O(n\log n)$ time, treating $m$ and $d$ as constants, and $O(nd)$ memory.
-For comparison, RRT performs $O(n)$ motion checks while RRT$^*$ and PRM$^*$ perform $O(n\log n)$.
+The uniform-point model suggests logarithmically many motion checks per RRT$^*$ iteration, not an $O(n\log n)$ bound on total implementation time. The tree and index use $O(nd)$ space; this excludes stored experiment logs.
 
-\section{Empirical validation and profiling}\label{sec:profiling}
+\section{Empirical validation and profiling}\label{sec:profiling}\slides{57}
 Experiment E2 (\Cref{sec:e2}) runs RRT$^*$ for a fixed number of iterations $n$ and fits the slope of total time against $n$ on a log--log plot. $O(n\log n)$ gives a slope slightly above 1.
-Internal timers split every run into sampling, nearest, near, choose-parent, rewire, pruning, collision checking and bookkeeping.
+Internal timers record planner phases and collision checks. The profile separates sampling, neighbour queries, pruning and collision checks; the remaining share includes choosing parents, rewiring and bookkeeping without double-counting collision time.
 A separate micro-benchmark times the nearest-neighbour structures alone, up to $10^6$ points.
 \begin{itemize}[nosep]
-\item The measured slopes are 1.25--1.33, consistent with $O(n\log n)$ plus the growth of the near set and subtree cost updates.
-\item The micro-benchmark confirms logarithmic query growth for the kd-tree and linear growth for brute force. The crossover lies at $4\,000$--$16\,000$ points in our Python/NumPy implementation.
-\item The number of points within $r_n$ grows like $\log n$, as the complexity analysis of \Cref{sec:complexity} assumes.
-\item With cheap box obstacles, nearest-neighbour work (41--68\%) rather than collision checking (12--33\%) dominates RRT$^*$ run time.
+\item The fitted RRT$^*$ slopes are 1.20--1.27 over the tested iteration ranges. A finite-range fit does not establish an asymptotic bound.
+\item On PC-T, the E2b micro-benchmark brackets the nearest-query crossover between $4\,000$ and $16\,000$ stored points. Inside RRT$^*$ on PC-H, brute force was faster in median total time at all shared budgets through $16\,000$ iterations. The micro-benchmark does not give a planner crossover.
+\item In the 2D E2b uniform point set, the mean radius-neighbour count rose from 23 to 50 between $10^3$ and $10^6$ points, consistent with the model in \Cref{sec:complexity}.
+\item For both kd-tree RRT$^*$ variants at 32\,000 iterations on C1, nearest and radius queries together took 42--68\% of the profiled time, versus 12--33\% for collision checking.
 \end{itemize}
 
-\section{Design choices and ablations}\label{sec:ablation}
-Experiment E4 isolates each design decision, following \texttt{docs/CODE\_PLAN.md}:
+\section{Design choices and ablations}\label{sec:ablation}\slides{58}
+E4 tests the default Informed RRT$^*$ and 11 variants. It solved 872 of 960 runs. Most variants change one setting; the uniform RRT$^*$ baseline also disables pruning.
 \begin{enumerate}[label=(\alph*),nosep]
 \item informed vs.\ uniform sampling;
 \item direct vs.\ rejection informed sampling;
 \item pruning on/off;
-\item $\gamma\in\{0.5,1,2,4\}\gamma^*$;
+\item $\gamma$ scaled by $0.5$, $2$ or $4$ relative to the default $1.1\gamma^*$;
 \item radius vs.\ $k$-nearest neighbourhoods;
 \item step size $\eta$;
 \item exact vs.\ discretised collision checking;
 \item kd-tree vs.\ brute force.
 \end{enumerate}
-\Cref{sec:e4} gives the results. Three findings matter for the theory.
+\Cref{sec:e4} gives the results. Three observations illustrate the design trade-offs:
 \begin{itemize}[nosep]
-\item Informed sampling is the decisive choice in 4D (final cost 1.002 vs.\ 1.172 of $c^*$).
-\item A radius constant below the bound ($0.5\gamma^*$) stops converging in 4D, exactly as the asymptotic-optimality condition warns.
-\item Discretised collision checking can return paths that are shorter than the exact optimum, because they cut obstacle corners: it is unsafe, not just slow.
+\item In 4D the default had lower median final cost$/c_{\mathrm{ref}}$ than the uniform baseline: 1.002 vs.\ 1.212 in C1 and 1.071 vs.\ 1.179 in C2. These medians rank timeouts last.
+\item Halving the default to $0.55\gamma^*$ raised those medians to 2.195 and 1.763, respectively. Finite budgets do not show whether the smaller radius prevents convergence.
+\item At resolution 0.01, two successful 2D runs using discretised checks reported costs below the exact optimum, so those paths are not valid under exact checking.
 \end{itemize}
 
-\section{Optimality gap}\label{sec:gap}
-In 2D the exact optimum $c^*$ comes from our visibility-graph solver: the box corners are inflated by $10^{-9}$, and Dijkstra runs on the visibility graph.
-We report $(\cbest(t)-c^*)/c^*$ against time, with median and IQR over 50 runs.
-In 3D and 4D no exact optimum is available. We use the best cost found by any run, including three reference runs of Informed RRT$^*$ per instance with a $10\times$ budget.
-This reference is an upper bound on $c^*$, so the reported gap is a \emph{lower} bound on the true gap.
-\Cref{sec:e5} gives the results.
+\section{Optimality gap}\label{sec:gap}\slides{56}
+In 2D the reference $c_{\mathrm{ref}}=c^*$ comes from Dijkstra on the visibility graph. It uses free box corners under the same boundary-contact convention as the exact checker (\Cref{ch:impl}).
+In 3D and 4D $c_{\mathrm{ref}}$ is the best feasible cost found for that instance in E1 or E5ref, which adds three Informed RRT$^*$ runs per instance at $10\times$ the E1 budget.
+Since $c_{\mathrm{ref}}\ge c^*$, the relative gap $c/c_{\mathrm{ref}}-1$ is a \emph{lower} bound on the true relative gap $c/c^*-1$.
+\Cref{sec:e5} reports median and IQR of the final gaps over successful E1 runs:
 \begin{itemize}[nosep]
-\item In 2D, Informed RRT$^*$ ends within a median 0.1--1.5\% of the exact optimum, and RRT$^*$ within 0.7--1.9\%.
-\item In 4D the gaps are 0.2--4.7\% and 11.8--19.8\%.
-\item The non-optimal planners stay 31--206\% above $c^*$.
+\item In 2D, the median gaps to the exact optimum are 0.1--2.2\% for Informed RRT$^*$ and 0.9--2.7\% for RRT$^*$.
+\item In 4D the gaps to the best-known references are 0.2--5.5\% and 12.6--21.8\%, respectively.
+\item Across the three dimensions, the first-solution planners' median gaps to the references range from 30.2\% to 202.9\%.
 \end{itemize}
 
 \section{Probabilistic completeness vs.\ asymptotic optimality}
 \begin{itemize}[nosep]
-\item RRT and RRT-Connect are probabilistically complete but converge to a suboptimal cost almost surely.
-\item RRT$^*$, Informed RRT$^*$, PRM$^*$ and BIT$^*$ are asymptotically optimal, which implies probabilistic completeness.
+\item With robust feasibility and the usual geometric assumptions, RRT and RRT-Connect are probabilistically complete. They lack a guarantee of asymptotic optimality; the first path can still happen to be optimal.
+\item The asymptotic optimality results for RRT$^*$, Informed RRT$^*$, PRM$^*$ and BIT$^*$ guarantee convergence of the best cost under their respective hypotheses, and hence eventual success on the same problem class.
 \end{itemize}
 In practice the distinction appears in two ways.
 \begin{enumerate}[nosep]
-\item \emph{Time to the first solution.} Probabilistic completeness alone allows greedy speed, and RRT-Connect is typically fastest. Asymptotically optimal planners pay $O(\log n)$ extra checks per iteration.
-\item \emph{Long-run cost.} Only asymptotically optimal planners keep improving.
+\item \emph{Time to the first solution.} RRT-Connect uses greedy bidirectional growth, while the two RRT$^*$ variants already pay for parent selection and rewiring before finding a path.
+\item \emph{Cost after success.} The unstarred implementations return their first paths. The two RRT$^*$ variants can improve theirs within the budget; this is observed anytime behaviour, not evidence of a limiting cost.
 \end{enumerate}
-Informed sampling does not change either guarantee. It changes the \emph{rate}, increasingly so with $d$. Our cost--time curves (\Cref{ch:exp}) show both effects.
+Informed sampling changes the post-solution sampling distribution, not the pre-solution search. \Cref{ch:exp} measures the trade-off at finite budgets; neither the cost--time curves nor the rank tests establish a convergence rate.
