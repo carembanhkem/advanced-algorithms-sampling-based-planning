@@ -105,7 +105,7 @@ RRT connects to the goal when a new node is within $\eta$ of it and the segment 
 \item The radius is $r_n=\min\{\gamma(\log n/n)^{1/d},\eta\}$ with $\gamma=1.1\gamma^*$. The free volume in $\gamma^*$ is a Monte-Carlo estimate ($10^5$ samples) stored with each instance.
 \item Choose-parent sorts candidates by $g(v)+c(v,x_{\mathrm{new}})$ and stops at the first free one.
 \item Motion checks done during choose-parent are cached and reused by the rewire step, because a segment is symmetric.
-\item Rewiring cannot create a cycle: an ancestor $u$ of $x_{\mathrm{new}}$ has $g(u)<g(x_{\mathrm{new}})$, so the rewiring condition $g(x_{\mathrm{new}})+c<g(u)$ never holds for it.
+\item Rewiring cannot create a cycle: an ancestor $u$ of $x_{\mathrm{new}}$ has $g(u)\le g(x_{\mathrm{new}})$, so the rewiring condition $g(x_{\mathrm{new}})+c<g(u)$ never holds for it.
 \end{itemize}
 
 \item[Informed RRT$^*$] is RRT$^*$ with two changes.

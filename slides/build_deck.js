@@ -1,6 +1,6 @@
-// Build the deck + transcript.json from slides/content.js
+// Build the deck from slides/content.js
 //   NODE_PATH=<folder with pptxgenjs>/node_modules PPTX_SKILL_DIR=<pptx skill> node slides/build_deck.js
-//   then: python slides/animate.py   (animations, notes header, Transcript.md)
+//   then: python slides/animate.py   (transitions and click animations)
 //
 // Text markup in content.js: x_{sub}  x^{sup}  **bold**   (display maths: images from slides/make_math.py)
 // Every shape gets an objectName "b<k>-..." : block k fades in on the k-th click group (b0 = static,
@@ -27,7 +27,6 @@ const THEME = {
 };
 const HEX = THEME.colors;
 const PARTS = ["Foundations", "PRM", "RRT family", "Informed", "Results"];
-const SPEAKER = (s) => (["Foundations", "PRM"].includes(s.part) ? "Nguyen Nhat Tan" : "Hoang Phi Hong");
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
@@ -534,12 +533,11 @@ SLIDES.forEach((s, i) => {
   if (s.part !== lastPart) { pres.addSection({ title: s.part }); lastPart = s.part; }
   const b = builders[s.kind];
   if (!b) throw new Error(`unknown kind ${s.kind} on slide ${i + 1}`);
-  const g = b(s, i + 1);
-  g.slide.addNotes(s.notes);
+  b(s, i + 1);
 });
 
-const words = SLIDES.reduce((a, s) => a + s.notes.split(/\s+/).length, 0);
-fs.writeFileSync(path.join(HERE, "transcript.json"), JSON.stringify(SLIDES.map((s, i) => ({ n: i + 1, title: s.title.replace(/[_^]\{([^}]*)\}/g, "$1"), kind: s.kind, part: s.part, speaker: SPEAKER(s), notes: s.notes })), null, 1));
+// click counts for animate.py (build file, not committed)
+fs.writeFileSync(path.join(HERE, ".clicks.json"), JSON.stringify(SLIDES.map((s) => s.clicks)));
 
 (async () => {
   await pres.writeFile({ fileName: OUT_PPTX });
@@ -547,5 +545,5 @@ fs.writeFileSync(path.join(HERE, "transcript.json"), JSON.stringify(SLIDES.map((
     const { applyTheme } = require(path.join(SKILL, "scripts", "apply_theme.js"));
     await applyTheme(OUT_PPTX, THEME);
   }
-  console.log(`wrote ${OUT_PPTX} (${SLIDES.length} slides, ${words} transcript words)`);
+  console.log(`wrote ${OUT_PPTX} (${SLIDES.length} slides)`);
 })();

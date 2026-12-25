@@ -27,3 +27,7 @@ report/main.pdf
 
 # Presentation video (shared by link, not committed)
 *.mp4
+
+# Slide build intermediate and local submission folder
+slides/.clicks.json
+/Submit/

@@ -23,7 +23,7 @@ All use $\eta=0.2\sqrt d$ in E1. RRT and both RRT$^*$ variants use a goal bias o
 \paragraph{Hardware and software.}
 PC-H has an AMD Ryzen 5 5600 (6 physical cores, 12 logical CPUs) and 15.93\,GiB of host RAM.
 The Day~3 runs used 5 fixed workers in Linux Docker Engine~29.9.3 on WSL2, with 12 CPUs and 7.72\,GiB allocated to Docker, Python~3.12.16, NumPy~2.2.6 and OMPL~2.0.3.
-The host and container details are recorded in \texttt{results/run\_all.log} and \texttt{results/*/env.json}.
+Host and container details are in \texttt{results/run\_all.log} and \texttt{results/*/env.json}.
 \paragraph{Reference cost $c_{\mathrm{ref}}$.}
 \begin{itemize}[nosep]
 \item In 2D, $c_{\mathrm{ref}}$ is the exact optimum $c^*$ from the visibility graph.

@@ -284,7 +284,7 @@ class Pre:
         macros = "\n".join(l for l in pre.splitlines() if l.startswith("\\newcommand") and "todo" not in l
                            and "slides" not in l)
         abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", body, re.S).group(1)
-        body = re.sub(r"\\maketitle|\\tableofcontents|\\begin\{abstract\}.*?\\end\{abstract\}", "", body, flags=re.S)
+        body = re.sub(r"\\maketitle|\\tableofcontents|\\setcounter\{tocdepth\}\{1\}|\\begin\{abstract\}.*?\\end\{abstract\}", "", body, flags=re.S)
         body = "\\chapter*{Summary}\n" + abstract + "\n" + body
 
         # bibliography as an unnumbered chapter of numbered entries
@@ -318,18 +318,17 @@ class Pre:
 
         def chap(m):
             cur["L"], cur["n"] = next(letters), 0
-            return f"\\chapter*{{Appendix {cur['L']}: {m.group(1)}}}"
+            return f"\\chapter*{{Appendix {cur['L']}: {m.group(2)}}}"
 
         def sec(m):
             cur["n"] += 1
-            return f"\\section*{{{cur['L']}.{cur['n']}~~{m.group(1)}}}"
+            return f"\\section*{{{cur['L']}.{cur['n']}~~{m.group(2)}}}"
 
-        b = re.sub(r"\\chapter\{([^}]*)\}", chap, b)
-        b = re.sub(r"\\section\{([^}]*)\}", sec, b)
+        b = re.sub(r"\\(chapter|section)\{([^}]*)\}", lambda m: (chap if m.group(1) == "chapter" else sec)(m), b)
         return a + b
 
     def simple(self, s):
-        s = s.replace("{\\small\\begin{verbatim}", "\\begin{verbatim}").replace("\\end{verbatim}}", "\\end{verbatim}")
+        s = re.sub(r"\{\\(?:small|footnotesize)\\begin\{verbatim\}", r"\\begin{verbatim}", s).replace("\\end{verbatim}}", "\\end{verbatim}")
         s = replace_cmd(s, "resizebox", lambda w, h, c: c, 3)
         s = re.sub(r"\\(scriptsize|footnotesize|small|tiny)\b", "", s)
         s = re.sub(r"\\setlength\{\\tabcolsep\}\{[^}]*\}|\\renewcommand\{\\arraystretch\}\{[^}]*\}", "", s)
