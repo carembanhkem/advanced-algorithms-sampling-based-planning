@@ -25,7 +25,7 @@ topic1-sbp/
   experiments/     run.py (E1, E2, E4, E5ref), e3_informed_probability.py,
                    e2_nn_microbench.py
   analysis/        analyze.py (figures and LaTeX tables of this report)
-  tests/           50 pytest cases
+  tests/           84 pytest cases
   docker/          Dockerfile, requirements.txt
 \end{verbatim}}
 
@@ -115,6 +115,8 @@ RRT connects to the goal when a new node is within $\eta$ of it and the segment 
 \item $C$ is computed once per problem by the SVD construction.
 \item Samples outside $[0,1]^d$ are rejected and redrawn.
 \item If $\leb(\Xf)\ge\leb(X)$, rejection sampling from the box is cheaper and is used instead.
+\item If no draw lands in $\Xf\cap[0,1]^d$ within the try limit or before the time limit, the sampler returns no sample and the iteration is skipped. It never falls back to a uniform sample, so all samples after the first solution stay informed.
+\item If $\cbest=\cmin$ the ellipsoid degenerates to the start--goal segment, which is sampled directly.
 \end{itemize}
 \item \textbf{Pruning} removes every node with $\hat f(v)>\cbest$, together with its subtree, whenever $\cbest$ has improved by at least 5\% since the last prune. Pruning after every tiny improvement would rebuild the kd-tree too often; OMPL uses the same threshold.
 \end{itemize}
@@ -139,16 +141,17 @@ Dijkstra on this graph gives $c^*$ in $O(V^2m+V^2\log V)$ time.
 This is correct because shortest paths among polygonal obstacles bend only at obstacle vertices, and because our boxes are open.
 
 \section{Testing and reproducibility}\label{sec:tests}
-The test suite has 50 pytest cases. All of them pass both locally and in the Docker image.
+The test suite has 84 pytest cases. All of them pass both locally and in the Docker image.
 \begin{itemize}[nosep]
 \item \textbf{Collision:} the exact test agrees with $2\cdot10^{-4}$-resolution sampling on random segments in $d=2,3,4$. In a thin-wall case the coarse discretisation misses the wall and the exact test does not. Further cases cover boundary contact, out-of-bounds states and counters.
-\item \textbf{kd-tree:} nearest, radius and $k$-NN results equal brute force for $d=2,3,4,5,7$, with duplicates and incremental growth. The bulk build is also checked. The number of blocks stays at most logarithmic.
+\item \textbf{kd-tree:} nearest, radius and $k$-NN results equal brute force for $d=2,3,4,5,7$, with duplicates and incremental growth. The bulk build is also checked. The number of blocks stays at most logarithmic. Edge cases cover an empty structure, $k=0$, $k>n$ and $r=0$.
 \item \textbf{Informed sampler:}
 \begin{itemize}[nosep]
 \item $C$ is a rotation and maps $\mathbf e_1$ to the start--goal direction;
 \item every sample satisfies $\hat f\le\cbest$, and the sample mean is the centre;
 \item mapped back to the unit ball, $\|x\|^d$ passes a Kolmogorov--Smirnov test for $U(0,1)$, which confirms uniformity;
-\item the closed-form volume matches Monte Carlo to 2\%.
+\item the closed-form volume matches Monte Carlo to 2\%;
+\item the sampler returns no sample when its tries or its time run out, samples the segment when $\cbest=\cmin$, and handles coincident start and goal.
 \end{itemize}
 \item \textbf{Planners:}
 \begin{itemize}[nosep]
@@ -159,9 +162,10 @@ The test suite has 50 pytest cases. All of them pass both locally and in the Doc
 \item RRT$^*$ finds the straight line in empty 4D space;
 \item a hand-computed visibility-graph case is solved exactly;
 \item runs are bit-identical for the same seed;
-\item shortcutting never lengthens a path.
+\item shortcutting never lengthens a path, keeps its endpoints and keeps every segment free;
+\item RRT-Connect stops extending at its time limit, and Informed RRT$^*$ keeps its solution when a sample is skipped.
 \end{itemize}
-\item \textbf{Generators:} start and goal are free, and the straight start--goal segment is blocked in every class and dimension.
+\item \textbf{Core and generators:} \textsc{Steer} never overshoots; touching a box is allowed and a degenerate segment is checked as a point; tree invariants hold after random rewires and after pruning; start and goal are free, the straight start--goal segment is blocked, and every instance is reproducible from its seed in every class and dimension; instances survive a JSON round trip; the 2D visibility-graph cost is feasible and never exceeds an Informed RRT$^*$ cost.
 \end{itemize}
 Each experiment directory stores \texttt{env.json}, which records the Python, NumPy and OMPL versions, the CPU model, the number of workers and the budgets.
 Instances are versioned JSON files, and every run's seed is derived from its instance and repetition number.
