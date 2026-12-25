@@ -473,12 +473,12 @@
   "kind": "formula",
   "part": "RRT family",
   "speaker": "Hoang Phi Hong",
-  "notes": "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. We revisit earlier goal connections after rewiring.",
+  "notes": "RRT star stores the cost of each tree path from the start. Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex. It chooses the cheapest feasible parent, then rewires neighbours. It keeps searching after the first path and revisits earlier goal connections after rewiring.",
   "who": "Hong",
   "start": 571,
-  "dur": 18,
+  "dur": 21,
   "clicks": 3,
-  "script": "RRT star stores the cost of each tree path from the start.\n\n(CLICK) Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex.\n\n(CLICK) It chooses the cheapest feasible parent, then rewires neighbours.\n\n(CLICK) We revisit earlier goal connections after rewiring."
+  "script": "RRT star stores the cost of each tree path from the start.\n\n(CLICK) Sampling, nearest and steer are as in RRT, but it considers nearby nodes when adding a vertex.\n\n(CLICK) It chooses the cheapest feasible parent, then rewires neighbours.\n\n(CLICK) It keeps searching after the first path and revisits earlier goal connections after rewiring."
  },
  {
   "n": 38,
@@ -488,7 +488,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free. An ancestor cannot be rewired under its descendant: the ancestor already costs no more.",
   "who": "Hong",
-  "start": 589,
+  "start": 592,
   "dur": 18,
   "clicks": 1,
   "script": "First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free.\n\n(CLICK) An ancestor cannot be rewired under its descendant: the ancestor already costs no more."
@@ -501,7 +501,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "The first loop chooses a parent, and the second loop rewires. We start with the checked nearest extension and look only for a cheaper free parent. We rewire neighbours only when the edge is free and the cost invariant permits a lower cost. After a rewire we update the whole subtree.",
   "who": "Hong",
-  "start": 607,
+  "start": 610,
   "dur": 20,
   "clicks": 3,
   "script": "The first loop chooses a parent, and the second loop rewires.\n\n(CLICK) We start with the checked nearest extension and look only for a cheaper free parent.\n\n(CLICK) We rewire neighbours only when the edge is free and the cost invariant permits a lower cost.\n\n(CLICK) After a rewire we update the whole subtree."
@@ -514,7 +514,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "The radius limits which neighbours we consider. We implement the original rule, capped by the step. The uniform point model suggests about log n candidates, but sorting, index operations and rewiring add work. The later proof uses a more slowly shrinking radius; our ablation measures costs at fixed budgets.",
   "who": "Hong",
-  "start": 627,
+  "start": 630,
   "dur": 20,
   "clicks": 3,
   "script": "The radius limits which neighbours we consider.\n\n(CLICK) We implement the original rule, capped by the step.\n\n(CLICK) The uniform point model suggests about log n candidates, but sorting, index operations and rewiring add work.\n\n(CLICK) The later proof uses a more slowly shrinking radius; our ablation measures costs at fixed budgets."
@@ -527,7 +527,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "The map illustrates how rewiring removes detours. The callouts use separate E1 trials on two-dimensional clutter. RRT ends 56.4 percent above the exact optimum, RRT star 0.9 percent; RRT star makes about 148 times as many collision checks.",
   "who": "Hong",
-  "start": 647,
+  "start": 650,
   "dur": 15,
   "clicks": 2,
   "script": "The map illustrates how rewiring removes detours.\n\n(CLICK) The callouts use separate E1 trials on two-dimensional clutter.\n\n(CLICK) RRT ends 56.4 percent above the exact optimum, RRT star 0.9 percent; RRT star makes about 148 times as many collision checks."
@@ -540,7 +540,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Asymptotic optimality says nothing about a ten-second run. In four-dimensional clutter, RRT star ends twenty-one point eight percent above the best known reference, not the exact optimum. Compare that with zero point nine percent above the exact optimum in two-dimensional clutter; informed sampling targets the small region that can contain a better path.",
   "who": "Hong",
-  "start": 662,
+  "start": 665,
   "dur": 21,
   "clicks": 2,
   "script": "Asymptotic optimality says nothing about a ten-second run.\n\n(CLICK) In four-dimensional clutter, RRT star ends twenty-one point eight percent above the best known reference, not the exact optimum.\n\n(CLICK) Compare that with zero point nine percent above the exact optimum in two-dimensional clutter; informed sampling targets the small region that can contain a better path."
@@ -551,12 +551,12 @@
   "kind": "figure",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "Informed RRT star samples only where improvement is possible. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is an ellipse with start and goal as foci, and it shrinks as the solution improves.",
+  "notes": "After the first path, Informed RRT star samples only where improvement could occur. The straight-line distance from start to x plus x to goal is a lower bound on any path through x. The informed set keeps states where this bound beats the current best cost. It is a hyperspheroid, an ellipse in two dimensions, with start and goal as foci; it shrinks as the solution improves.",
   "who": "Hong",
-  "start": 683,
-  "dur": 24,
+  "start": 686,
+  "dur": 27,
   "clicks": 3,
-  "script": "Informed RRT star samples only where improvement is possible.\n\n(CLICK) The straight-line distance from start to x plus x to goal is a lower bound on any path through x.\n\n(CLICK) The informed set keeps states where this bound beats the current best cost.\n\n(CLICK) It is an ellipse with start and goal as foci, and it shrinks as the solution improves."
+  "script": "After the first path, Informed RRT star samples only where improvement could occur.\n\n(CLICK) The straight-line distance from start to x plus x to goal is a lower bound on any path through x.\n\n(CLICK) The informed set keeps states where this bound beats the current best cost.\n\n(CLICK) It is a hyperspheroid, an ellipse in two dimensions, with start and goal as foci; it shrinks as the solution improves."
  },
  {
   "n": 44,
@@ -564,12 +564,12 @@
   "kind": "formula",
   "part": "Informed",
   "speaker": "Hoang Phi Hong",
-  "notes": "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best. So x is in the informed set, and states outside can never help.",
+  "notes": "The proof is short. If x lies on a path that beats the current best, the triangle inequality says the heuristic is at most that path's cost, which is strictly below c best. So x is in the informed set, and states outside can never help.",
   "who": "Hong",
-  "start": 707,
+  "start": 713,
   "dur": 18,
   "clicks": 2,
-  "script": "The proof is short.\n\n(CLICK) If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best.\n\n(CLICK) So x is in the informed set, and states outside can never help."
+  "script": "The proof is short.\n\n(CLICK) If x lies on a path that beats the current best, the triangle inequality says the heuristic is at most that path's cost, which is strictly below c best.\n\n(CLICK) So x is in the informed set, and states outside can never help."
  },
  {
   "n": 45,
@@ -579,7 +579,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "We want uniform targets in the part of the ellipsoid within the planning box. Start with a uniform unit-ball draw, then stretch it along the principal axes. Rotate onto the start-goal line and translate to the midpoint; reject draws outside the box, or propose from the box itself if it has the smaller volume.",
   "who": "Hong",
-  "start": 725,
+  "start": 731,
   "dur": 22,
   "clicks": 2,
   "script": "We want uniform targets in the part of the ellipsoid within the planning box.\n\n(CLICK) Start with a uniform unit-ball draw, then stretch it along the principal axes.\n\n(CLICK) Rotate onto the start-goal line and translate to the midpoint; reject draws outside the box, or propose from the box itself if it has the smaller volume."
@@ -592,7 +592,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals. At a cost of one point zero five times the straight-line bound, the hit rate is about one in fifteen in two dimensions. In four dimensions it is about one in fifteen hundred. A hit is not necessarily a better path.",
   "who": "Hong",
-  "start": 747,
+  "start": 753,
   "dur": 28,
   "clicks": 2,
   "script": "The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals.\n\n(CLICK) At a cost of one point zero five times the straight-line bound, the hit rate is about one in fifteen in two dimensions.\n\n(CLICK) In four dimensions it is about one in fifteen hundred. A hit is not necessarily a better path."
@@ -605,7 +605,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries. Before that first path, the search rule is the same as RRT star. The focus is on improving the current path, not getting the first one faster. Pruning at the first path and after each five-percent drop since the last prune trades a smaller tree for index rebuilds.",
   "who": "Hong",
-  "start": 775,
+  "start": 781,
   "dur": 27,
   "clicks": 3,
   "script": "After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries.\n\n(CLICK) Before that first path, the search rule is the same as RRT star.\n\n(CLICK) The focus is on improving the current path, not getting the first one faster.\n\n(CLICK) Pruning at the first path and after each five-percent drop since the last prune trades a smaller tree for index rebuilds."
@@ -618,7 +618,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "BIT star is related work; we did not implement it. Samples arrive in batches and form an implicit graph. Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily. New batches come from the informed set.",
   "who": "Hong",
-  "start": 802,
+  "start": 808,
   "dur": 17,
   "clicks": 3,
   "script": "BIT star is related work; we did not implement it.\n\n(CLICK) Samples arrive in batches and form an implicit graph.\n\n(CLICK) Edges are processed in order of potential solution cost, like A star, and collisions are checked lazily.\n\n(CLICK) New batches come from the informed set."
@@ -631,7 +631,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph.",
   "who": "Hong",
-  "start": 819,
+  "start": 825,
   "dur": 16,
   "clicks": 0,
   "script": "These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph."
@@ -644,7 +644,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star.",
   "who": "Hong",
-  "start": 835,
+  "start": 841,
   "dur": 12,
   "clicks": 0,
   "script": "Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star."
@@ -657,7 +657,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Now our project: we implemented four planners and compared them against OMPL.",
   "who": "Hong",
-  "start": 847,
+  "start": 853,
   "dur": 5,
   "clicks": 0,
   "script": "Now our project: we implemented four planners and compared them against OMPL."
@@ -670,7 +670,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "We used clutter, narrow passage and bug trap in two, three and four dimensions. At each setting, five planners ran five times on each of ten held-out instances: 2,250 runs in total, with budgets of two, five or ten seconds by dimension. A visibility graph gives the exact 2D optimum; higher dimensions use the best cost found. We report medians and interquartile ranges and rank timeouts last in the Holm-adjusted comparisons.",
   "who": "Hong",
-  "start": 852,
+  "start": 858,
   "dur": 28,
   "clicks": 2,
   "script": "We used clutter, narrow passage and bug trap in two, three and four dimensions.\n\n(CLICK) At each setting, five planners ran five times on each of ten held-out instances: 2,250 runs in total, with budgets of two, five or ten seconds by dimension. A visibility graph gives the exact 2D optimum; higher dimensions use the best cost found.\n\n(CLICK) We report medians and interquartile ranges and rank timeouts last in the Holm-adjusted comparisons."
@@ -683,7 +683,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner (DEMO). The saved cost ratios in planner order are 1.913, 1.661, 1.030 and 1.015. This is one illustration, and the timed costs can vary when we run it live.",
   "who": "Hong",
-  "start": 880,
+  "start": 886,
   "dur": 47,
   "clicks": 1,
   "script": "This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner (DEMO).\n\n(CLICK) The saved cost ratios in planner order are 1.913, 1.661, 1.030 and 1.015. This is one illustration, and the timed costs can vary when we run it live."
@@ -696,7 +696,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each. Across E1 we solved 2,144 of 2,250 runs. OMPL was significantly faster than our Connect in that passage, with medians of 0.462 and 1.637 seconds. In clutter all runs solved and the medians ranged from one to eleven milliseconds.",
   "who": "Hong",
-  "start": 927,
+  "start": 933,
   "dur": 24,
   "clicks": 3,
   "script": "In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each.\n\n(CLICK) Across E1 we solved 2,144 of 2,250 runs.\n\n(CLICK) OMPL was significantly faster than our Connect in that passage, with medians of 0.462 and 1.637 seconds.\n\n(CLICK) In clutter all runs solved and the medians ranged from one to eleven milliseconds."
@@ -709,7 +709,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Each unstarred planner keeps its first path, though a group median can change as more runs solve. In four-dimensional clutter, Informed RRT star finishes at 1.002 times the best known reference. RRT star finishes at 1.218 times that reference. The informed median was lower in all nine timeout-ranked comparisons, significantly in eight; the four-dimensional passage had adjusted p of 0.0878.",
   "who": "Hong",
-  "start": 951,
+  "start": 957,
   "dur": 24,
   "clicks": 3,
   "script": "Each unstarred planner keeps its first path, though a group median can change as more runs solve.\n\n(CLICK) In four-dimensional clutter, Informed RRT star finishes at 1.002 times the best known reference.\n\n(CLICK) RRT star finishes at 1.218 times that reference.\n\n(CLICK) The informed median was lower in all nine timeout-ranked comparisons, significantly in eight; the four-dimensional passage had adjusted p of 0.0878."
@@ -722,7 +722,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four. In two-dimensional clutter, Informed RRT star ends one tenth of a percent above the exact optimum. In four-dimensional clutter, its reference gap is 0.2 percent versus 21.8 percent for RRT star. The first-solution planners range from 30.2 to 202.9 percent above their references across E1.",
   "who": "Hong",
-  "start": 975,
+  "start": 981,
   "dur": 27,
   "clicks": 3,
   "script": "These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four.\n\n(CLICK) In two-dimensional clutter, Informed RRT star ends one tenth of a percent above the exact optimum.\n\n(CLICK) In four-dimensional clutter, its reference gap is 0.2 percent versus 21.8 percent for RRT star.\n\n(CLICK) The first-solution planners range from 30.2 to 202.9 percent above their references across E1."
@@ -735,7 +735,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree. Nearest and radius queries together took about forty-two to sixty-eight percent before rounding. Collision checking took twelve to thirty-three percent on boxes. Sampling took one to seven percent; this is not a profile of robot arms.",
   "who": "Hong",
-  "start": 1002,
+  "start": 1008,
   "dur": 20,
   "clicks": 3,
   "script": "This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree.\n\n(CLICK) Nearest and radius queries together took about forty-two to sixty-eight percent before rounding.\n\n(CLICK) Collision checking took twelve to thirty-three percent on boxes.\n\n(CLICK) Sampling took one to seven percent; this is not a profile of robot arms."
@@ -748,7 +748,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "E4 solved 872 of 960 runs; this table shows the four-dimensional cells. Halving the default gamma raised the clutter median to 2.195 times the reference within ten seconds, not proof of convergence failure. Uniform RRT star, which also disables pruning, finished at 1.212 in clutter. In the passage, brute-force neighbours lowered the median cost to 1.032 and the median first time from 3.726 to 1.368 seconds.",
   "who": "Hong",
-  "start": 1022,
+  "start": 1028,
   "dur": 26,
   "clicks": 3,
   "script": "E4 solved 872 of 960 runs; this table shows the four-dimensional cells.\n\n(CLICK) Halving the default gamma raised the clutter median to 2.195 times the reference within ten seconds, not proof of convergence failure.\n\n(CLICK) Uniform RRT star, which also disables pruning, finished at 1.212 in clutter.\n\n(CLICK) In the passage, brute-force neighbours lowered the median cost to 1.032 and the median first time from 3.726 to 1.368 seconds."
@@ -761,7 +761,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "Sampling avoids constructing an explicit grid. In the four-dimensional passage, OMPL solved all fifty runs and our Connect solved forty-five. Rewiring brings RRT star within zero point nine percent of the exact optimum in two-dimensional clutter, against 56.4 percent for RRT. Informed RRT star had lower final medians in all nine tests, eight significant; we tested point robots among boxes, not BIT star or robot arms.",
   "who": "Hong",
-  "start": 1048,
+  "start": 1054,
   "dur": 26,
   "clicks": 3,
   "script": "Sampling avoids constructing an explicit grid.\n\n(CLICK) In the four-dimensional passage, OMPL solved all fifty runs and our Connect solved forty-five.\n\n(CLICK) Rewiring brings RRT star within zero point nine percent of the exact optimum in two-dimensional clutter, against 56.4 percent for RRT.\n\n(CLICK) Informed RRT star had lower final medians in all nine tests, eight significant; we tested point robots among boxes, not BIT star or robot arms."
@@ -774,7 +774,7 @@
   "speaker": "Hoang Phi Hong",
   "notes": "These are our main references; the full list is in the report. Thank you for watching.",
   "who": "Hong",
-  "start": 1074,
+  "start": 1080,
   "dur": 6,
   "clicks": 0,
   "script": "These are our main references; the full list is in the report. Thank you for watching."

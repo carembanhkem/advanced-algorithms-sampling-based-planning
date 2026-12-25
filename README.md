@@ -12,10 +12,15 @@ Members: Nguyen Nhat Tan (2470892), Hoang Phi Hong (2570753).
 | [`docs/`](docs/) | Outline and code plan. |
 | [`assets/`](assets/) | Illustrative figures used by the slides and report. |
 
+Deliverables:
+
+- Report: [`report/Topic1_Report.pdf`](report/Topic1_Report.pdf) and [`report/Topic1_Report.docx`](report/Topic1_Report.docx)
+- Slides: [`slides/Topic1_Slides.pptx`](slides/Topic1_Slides.pptx), with transcript [`slides/Transcript.md`](slides/Transcript.md)
+
 Quick start:
 
 ```
 cd topic1-sbp
 python examples/demo.py      # one 2D problem, all four planners, saves examples/demo.png
-python -m pytest -q          # unit tests (about 8 minutes)
+python -m pytest -q          # unit tests (85 tests, about 5 minutes)
 ```

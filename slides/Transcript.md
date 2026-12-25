@@ -1,6 +1,6 @@
 # Topic 1 · Sampling-Based Motion Planning — presentation transcript
 
-Recorded video, 18:00 in total at 150 words per minute: Nhat Tan 6:37 on slides 1–25, Phi Hong 11:23 on slides 26–60. 121 animation clicks in all. Generated from the speaker notes in `slides/content_tan.js` and `slides/content_hong.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.
+Recorded video, 18:06 in total at 150 words per minute: Nhat Tan 6:37 on slides 1–25, Phi Hong 11:29 on slides 26–60. 121 animation clicks in all. Generated from the speaker notes in `slides/content_tan.js` and `slides/content_hong.js` by `slides/build_deck.js` and `slides/animate.py`; edit the notes or the scripts, not this file. (CLICK) marks the next animation step; (DEMO) marks the live demo.
 
 | # | Slide | Speaker | Time | Clicks |
 |---|---|---|---|---|
@@ -40,30 +40,30 @@ Recorded video, 18:00 in total at 150 words per minute: Nhat Tan 6:37 on slides 
 | 34 | EXTEND and CONNECT | Hong | 8:45–8:52 | 1 |
 | 35 | RRT-Connect pseudocode | Hong | 8:52–9:13 | 2 |
 | 36 | Path shortcutting | Hong | 9:13–9:31 | 3 |
-| 37 | RRT*: adding cost to the tree | Hong | 9:31–9:49 | 3 |
-| 38 | RRT*: choose parent, then rewire | Hong | 9:49–10:07 | 1 |
-| 39 | RRT* pseudocode (new step 4) | Hong | 10:07–10:27 | 3 |
-| 40 | RRT* radius and complexity | Hong | 10:27–10:47 | 3 |
-| 41 | RRT vs RRT* | Hong | 10:47–11:02 | 2 |
-| 42 | But asymptotic optimality is slow | Hong | 11:02–11:23 | 2 |
-| 43 | Informed RRT*: sample only where it can help | Hong | 11:23–11:47 | 3 |
-| 44 | Proof: the informed set contains every improving state | Hong | 11:47–12:05 | 2 |
-| 45 | Sampling the hyperspheroid directly | Hong | 12:05–12:27 | 2 |
-| 46 | How much does informed sampling help? | Hong | 12:27–12:55 | 2 |
-| 47 | Informed RRT*: what changes | Hong | 12:55–13:22 | 3 |
-| 48 | BIT*: Batch Informed Trees | Hong | 13:22–13:39 | 3 |
-| 49 | Selected related planners | Hong | 13:39–13:55 | 0 |
-| 50 | All planners at a glance | Hong | 13:55–14:07 | 0 |
-| 51 | Our project: what we measured | Hong | 14:07–14:12 | 0 |
-| 52 | Setup: 3 problem classes × 3 dimensions × 5 planners | Hong | 14:12–14:40 | 2 |
-| 53 | Live demo: one 2D bug trap, 2 seconds each | Hong | 14:40–15:27 | 1 + demo |
-| 54 | First solution: success in the narrow passage | Hong | 15:27–15:51 | 3 |
-| 55 | Solution quality after the first path | Hong | 15:51–16:15 | 3 |
-| 56 | Final cost gap to the reference | Hong | 16:15–16:42 | 3 |
-| 57 | E2 profile: neighbour queries take the largest share | Hong | 16:42–17:02 | 3 |
-| 58 | E4 ablation: radius and sampling affect final cost | Hong | 17:02–17:28 | 3 |
-| 59 | Conclusions | Hong | 17:28–17:54 | 3 |
-| 60 | References | Hong | 17:54–18:00 | 0 |
+| 37 | RRT*: adding cost to the tree | Hong | 9:31–9:52 | 3 |
+| 38 | RRT*: choose parent, then rewire | Hong | 9:52–10:10 | 1 |
+| 39 | RRT* pseudocode (new step 4) | Hong | 10:10–10:30 | 3 |
+| 40 | RRT* radius and complexity | Hong | 10:30–10:50 | 3 |
+| 41 | RRT vs RRT* | Hong | 10:50–11:05 | 2 |
+| 42 | But asymptotic optimality is slow | Hong | 11:05–11:26 | 2 |
+| 43 | Informed RRT*: sample only where it can help | Hong | 11:26–11:53 | 3 |
+| 44 | Proof: the informed set contains every improving state | Hong | 11:53–12:11 | 2 |
+| 45 | Sampling the hyperspheroid directly | Hong | 12:11–12:33 | 2 |
+| 46 | How much does informed sampling help? | Hong | 12:33–13:01 | 2 |
+| 47 | Informed RRT*: what changes | Hong | 13:01–13:28 | 3 |
+| 48 | BIT*: Batch Informed Trees | Hong | 13:28–13:45 | 3 |
+| 49 | Selected related planners | Hong | 13:45–14:01 | 0 |
+| 50 | All planners at a glance | Hong | 14:01–14:13 | 0 |
+| 51 | Our project: what we measured | Hong | 14:13–14:18 | 0 |
+| 52 | Setup: 3 problem classes × 3 dimensions × 5 planners | Hong | 14:18–14:46 | 2 |
+| 53 | Live demo: one 2D bug trap, 2 seconds each | Hong | 14:46–15:33 | 1 + demo |
+| 54 | First solution: success in the narrow passage | Hong | 15:33–15:57 | 3 |
+| 55 | Solution quality after the first path | Hong | 15:57–16:21 | 3 |
+| 56 | Final cost gap to the reference | Hong | 16:21–16:48 | 3 |
+| 57 | E2 profile: neighbour queries take the largest share | Hong | 16:48–17:08 | 3 |
+| 58 | E4 ablation: radius and sampling affect final cost | Hong | 17:08–17:34 | 3 |
+| 59 | Conclusions | Hong | 17:34–18:00 | 3 |
+| 60 | References | Hong | 18:00–18:06 | 0 |
 
 ## Before recording
 
@@ -349,7 +349,7 @@ To summarise: PRM is ideal for many queries in one environment. For a single que
 
 (CLICK) This motivates tree-based planners. Phi Hong will now take over with the RRT family.
 
-# Part 2 — Hoang Phi Hong (slides 26–60: the RRT family, informed sampling and our results, 11:23)
+# Part 2 — Hoang Phi Hong (slides 26–60: the RRT family, informed sampling and our results, 11:29)
 
 ## 26 · Rapidly-exploring Random Trees
 
@@ -463,7 +463,7 @@ RRT paths can be jagged.
 
 ## 37 · RRT*: adding cost to the tree
 
-**Hong** · 9:31–9:49 · 0:18 · 3 clicks
+**Hong** · 9:31–9:52 · 0:21 · 3 clicks
 
 RRT star stores the cost of each tree path from the start.
 
@@ -471,11 +471,11 @@ RRT star stores the cost of each tree path from the start.
 
 (CLICK) It chooses the cheapest feasible parent, then rewires neighbours.
 
-(CLICK) We revisit earlier goal connections after rewiring.
+(CLICK) It keeps searching after the first path and revisits earlier goal connections after rewiring.
 
 ## 38 · RRT*: choose parent, then rewire
 
-**Hong** · 9:49–10:07 · 0:18 · 1 click
+**Hong** · 9:52–10:10 · 0:18 · 1 click
 
 First, choose the cheapest feasible route to the new node, counting the parent cost and the new edge. Second, rewire neighbours if the route through the new node is cheaper and free.
 
@@ -483,7 +483,7 @@ First, choose the cheapest feasible route to the new node, counting the parent c
 
 ## 39 · RRT* pseudocode (new step 4)
 
-**Hong** · 10:07–10:27 · 0:20 · 3 clicks
+**Hong** · 10:10–10:30 · 0:20 · 3 clicks
 
 The first loop chooses a parent, and the second loop rewires.
 
@@ -495,7 +495,7 @@ The first loop chooses a parent, and the second loop rewires.
 
 ## 40 · RRT* radius and complexity
 
-**Hong** · 10:27–10:47 · 0:20 · 3 clicks
+**Hong** · 10:30–10:50 · 0:20 · 3 clicks
 
 The radius limits which neighbours we consider.
 
@@ -507,7 +507,7 @@ The radius limits which neighbours we consider.
 
 ## 41 · RRT vs RRT*
 
-**Hong** · 10:47–11:02 · 0:15 · 2 clicks
+**Hong** · 10:50–11:05 · 0:15 · 2 clicks
 
 The map illustrates how rewiring removes detours.
 
@@ -517,7 +517,7 @@ The map illustrates how rewiring removes detours.
 
 ## 42 · But asymptotic optimality is slow
 
-**Hong** · 11:02–11:23 · 0:21 · 2 clicks
+**Hong** · 11:05–11:26 · 0:21 · 2 clicks
 
 Asymptotic optimality says nothing about a ten-second run.
 
@@ -527,29 +527,29 @@ Asymptotic optimality says nothing about a ten-second run.
 
 ## 43 · Informed RRT*: sample only where it can help
 
-**Hong** · 11:23–11:47 · 0:24 · 3 clicks
+**Hong** · 11:26–11:53 · 0:27 · 3 clicks
 
-Informed RRT star samples only where improvement is possible.
+After the first path, Informed RRT star samples only where improvement could occur.
 
 (CLICK) The straight-line distance from start to x plus x to goal is a lower bound on any path through x.
 
 (CLICK) The informed set keeps states where this bound beats the current best cost.
 
-(CLICK) It is an ellipse with start and goal as foci, and it shrinks as the solution improves.
+(CLICK) It is a hyperspheroid, an ellipse in two dimensions, with start and goal as foci; it shrinks as the solution improves.
 
 ## 44 · Proof: the informed set contains every improving state
 
-**Hong** · 11:47–12:05 · 0:18 · 2 clicks
+**Hong** · 11:53–12:11 · 0:18 · 2 clicks
 
 The proof is short.
 
-(CLICK) If x lies on a path that beats the current best, the triangle inequality says the heuristic is below that path's cost, which is below c best.
+(CLICK) If x lies on a path that beats the current best, the triangle inequality says the heuristic is at most that path's cost, which is strictly below c best.
 
 (CLICK) So x is in the informed set, and states outside can never help.
 
 ## 45 · Sampling the hyperspheroid directly
 
-**Hong** · 12:05–12:27 · 0:22 · 2 clicks
+**Hong** · 12:11–12:33 · 0:22 · 2 clicks
 
 We want uniform targets in the part of the ellipsoid within the planning box.
 
@@ -559,7 +559,7 @@ We want uniform targets in the part of the ellipsoid within the planning box.
 
 ## 46 · How much does informed sampling help?
 
-**Hong** · 12:27–12:55 · 0:28 · 2 clicks
+**Hong** · 12:33–13:01 · 0:28 · 2 clicks
 
 The chart gives analytic hit probabilities for an ellipsoid inside the box. In E3, nineteen of twenty-one cells with hits covered the formula in their pointwise ninety-five percent intervals.
 
@@ -569,7 +569,7 @@ The chart gives analytic hit probabilities for an ellipsoid inside the box. In E
 
 ## 47 · Informed RRT*: what changes
 
-**Hong** · 12:55–13:22 · 0:27 · 3 clicks
+**Hong** · 13:01–13:28 · 0:27 · 3 clicks
 
 After the first path, draw an informed target, or skip the iteration if the sampler runs out of tries.
 
@@ -581,7 +581,7 @@ After the first path, draw an informed target, or skip the iteration if the samp
 
 ## 48 · BIT*: Batch Informed Trees
 
-**Hong** · 13:22–13:39 · 0:17 · 3 clicks
+**Hong** · 13:28–13:45 · 0:17 · 3 clicks
 
 BIT star is related work; we did not implement it.
 
@@ -593,25 +593,25 @@ BIT star is related work; we did not implement it.
 
 ## 49 · Selected related planners
 
-**Hong** · 13:39–13:55 · 0:16 · 0 clicks
+**Hong** · 13:45–14:01 · 0:16 · 0 clicks
 
 These are published approaches, not our benchmarks. AIT star and EIT star use a reverse search to refine their heuristic. VAMP speeds up motion validation with vectorisation, and FCIT star uses fast checking to search a fully connected informed graph.
 
 ## 50 · All planners at a glance
 
-**Hong** · 13:55–14:07 · 0:12 · 0 clicks
+**Hong** · 14:01–14:13 · 0:12 · 0 clicks
 
 Compare the search strategies and the guarantees under their stated assumptions. They do not all have the same running time. We measured the four RRT-family planners, not PRM or BIT star.
 
 ## 51 · Our project: what we measured
 
-**Hong** · 14:07–14:12 · 0:05 · 0 clicks
+**Hong** · 14:13–14:18 · 0:05 · 0 clicks
 
 Now our project: we implemented four planners and compared them against OMPL.
 
 ## 52 · Setup: 3 problem classes × 3 dimensions × 5 planners
 
-**Hong** · 14:12–14:40 · 0:28 · 2 clicks
+**Hong** · 14:18–14:46 · 0:28 · 2 clicks
 
 We used clutter, narrow passage and bug trap in two, three and four dimensions.
 
@@ -621,7 +621,7 @@ We used clutter, narrow passage and bug trap in two, three and four dimensions.
 
 ## 53 · Live demo: one 2D bug trap, 2 seconds each
 
-**Hong** · 14:40–15:27 · 0:47 · 1 click
+**Hong** · 14:46–15:33 · 0:47 · 1 click
 
 This saved figure uses one two-dimensional bug trap, with instance seed zero and planner seed one. I'll run the same setup with two seconds per planner
 
@@ -641,7 +641,7 @@ This saved figure uses one two-dimensional bug trap, with instance seed zero and
 
 ## 54 · First solution: success in the narrow passage
 
-**Hong** · 15:27–15:51 · 0:24 · 3 clicks
+**Hong** · 15:33–15:57 · 0:24 · 3 clicks
 
 In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety percent, and both star variants sixty-two percent each.
 
@@ -653,7 +653,7 @@ In the four-dimensional passage OMPL solves all fifty runs, our Connect ninety p
 
 ## 55 · Solution quality after the first path
 
-**Hong** · 15:51–16:15 · 0:24 · 3 clicks
+**Hong** · 15:57–16:21 · 0:24 · 3 clicks
 
 Each unstarred planner keeps its first path, though a group median can change as more runs solve.
 
@@ -665,7 +665,7 @@ Each unstarred planner keeps its first path, though a group median can change as
 
 ## 56 · Final cost gap to the reference
 
-**Hong** · 16:15–16:42 · 0:27 · 3 clicks
+**Hong** · 16:21–16:48 · 0:27 · 3 clicks
 
 These are median gaps among successful runs, measured against the exact optimum in two dimensions and the best known reference in four.
 
@@ -677,7 +677,7 @@ These are median gaps among successful runs, measured against the exact optimum 
 
 ## 57 · E2 profile: neighbour queries take the largest share
 
-**Hong** · 16:42–17:02 · 0:20 · 3 clicks
+**Hong** · 16:48–17:08 · 0:20 · 3 clicks
 
 This profiles three C1 runs per row at thirty-two thousand iterations with the kd-tree.
 
@@ -689,7 +689,7 @@ This profiles three C1 runs per row at thirty-two thousand iterations with the k
 
 ## 58 · E4 ablation: radius and sampling affect final cost
 
-**Hong** · 17:02–17:28 · 0:26 · 3 clicks
+**Hong** · 17:08–17:34 · 0:26 · 3 clicks
 
 E4 solved 872 of 960 runs; this table shows the four-dimensional cells.
 
@@ -701,7 +701,7 @@ E4 solved 872 of 960 runs; this table shows the four-dimensional cells.
 
 ## 59 · Conclusions
 
-**Hong** · 17:28–17:54 · 0:26 · 3 clicks
+**Hong** · 17:34–18:00 · 0:26 · 3 clicks
 
 Sampling avoids constructing an explicit grid.
 
@@ -713,6 +713,6 @@ Sampling avoids constructing an explicit grid.
 
 ## 60 · References
 
-**Hong** · 17:54–18:00 · 0:06 · 0 clicks
+**Hong** · 18:00–18:06 · 0:06 · 0 clicks
 
 These are our main references; the full list is in the report. Thank you for watching.

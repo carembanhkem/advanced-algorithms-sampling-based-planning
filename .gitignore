@@ -24,3 +24,6 @@ desktop.ini
 .DS_Store
 # LaTeX build output; the submitted PDF is report/Topic1_Report.pdf
 report/main.pdf
+
+# Presentation video (shared by link, not committed)
+*.mp4
