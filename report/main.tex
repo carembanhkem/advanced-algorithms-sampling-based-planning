@@ -47,6 +47,9 @@ Sampling-based planners answer the motion-planning question, which is PSPACE-har
 This report builds the theory step by step, in the same order as our slide deck: the problem and its complexity, Probabilistic Roadmaps (PRM, PRM$^*$), Rapidly-exploring Random Trees (RRT, RRT-Connect, RRT$^*$), and the informed and batch planners Informed RRT$^*$ and BIT$^*$.
 For Informed RRT$^*$ we prove that the informed set contains every state that can improve the current solution, derive the probability that a uniform sample falls into it as a function of the dimension $d$, and analyse per-iteration complexity with a kd-tree and the connection radius $r_n\propto(\log n/n)^{1/d}$.
 We then describe our own implementation of RRT, RRT-Connect, RRT$^*$ and Informed RRT$^*$ in $\mathbb{R}^2$--$\mathbb{R}^4$ and its experimental comparison against OMPL's RRT-Connect on three problem classes.
+Over 2\,250 timed runs (50 per planner, class and dimension), OMPL's RRT-Connect solved every run and the five planners together solved 95.3\%; the misses were in the narrow passage.
+Informed RRT$^*$ reached a lower median final cost than RRT$^*$ in all nine class--dimension cells, significantly in eight. In 4D clutter its median cost was within 0.2\% of the best known, against 21.8\% for RRT$^*$.
+With box obstacles, nearest-neighbour search (42--68\% of RRT$^*$ run time) rather than collision checking (12--33\%) dominated.
 \end{abstract}
 \tableofcontents
 

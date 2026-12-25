@@ -216,7 +216,7 @@ module.exports = [
     title: "Nearest neighbours: brute force vs kd-tree",
     bullets: [
       "Brute force: n distances per query, O(n^{2}) per roadmap",
-      "kd-tree: split at the median, cycling through coordinates",
+      "kd-tree: split at the median of the widest coordinate",
       "Query: descend to a leaf, backtrack only where the ball crosses a split",
       "Expected O(log n) per query in low dimension",
     ],
@@ -229,12 +229,12 @@ module.exports = [
     title: "Our kd-tree: measured speed-up",
     visual: { chart: "nn" },
     stats: [
-      { v: "86×", l: "faster at 10^{6} points, d = 2", sub: "68 µs vs 5.8 ms per query", color: "2E7F86" },
-      { v: "53×", l: "faster at 10^{6} points, d = 4", sub: "160 µs vs 8.4 ms per query", color: "0B3C49" },
+      { v: "96×", l: "faster at 10^{6} points, d = 2", sub: "60 µs vs 5.7 ms per query", color: "2E7F86" },
+      { v: "53×", l: "faster at 10^{6} points, d = 4", sub: "153 µs vs 8.1 ms per query", color: "0B3C49" },
       { v: "≈16k", l: "points before it pays off", sub: "below that, brute force is faster", color: "C8553D" },
     ],
     src: "our E2 micro-benchmark · results/E2/nn_microbench.json · report ch. 7",
-    notes: "We measured our own kd-tree against brute force. At a million points it is eighty-six times faster in two dimensions and fifty-three times in four. But below about sixteen thousand points brute force wins, because the tree has overhead. The gap shrinks with dimension, exactly as the theory warns.",
+    notes: "We measured our own kd-tree against brute force. At a million points it is ninety-six times faster in two dimensions and fifty-three times in four. But below about sixteen thousand points brute force wins, because the tree has overhead. The gap shrinks with dimension, exactly as the theory warns.",
   },
   {
     kind: "figure", part: "PRM",
