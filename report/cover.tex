@@ -1,0 +1,32 @@
+% Cover page, same layout as report/Topic1_Report.docx.
+% Coordinates are PostScript points from the top-left corner of the A4 page, measured on the Word cover.
+\begin{titlepage}
+\newcommand{\cf}[2]{\fontfamily{Caladea-TLF}\fontsize{#1bp}{#2bp}\selectfont}
+\begin{tikzpicture}[remember picture,overlay,x=1bp,y=-1bp,shift={(current page.north west)},
+  every node/.style={inner sep=0pt,outer sep=0pt,anchor=base}]
+  % double page border
+  \draw[line width=1.5bp] (24.75,24.75) rectangle (570.5,817.15);
+  \draw[line width=3bp] (28.5,28.5) rectangle (566.75,813.4);
+  \node at (297.65,110.6) {\cf{13}{15}\bfseries VIET NAM NATIONAL UNIVERSITY HO CHI MINH CITY};
+  \node at (297.65,132.9) {\cf{13}{15}\bfseries HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY};
+  \node at (297.65,155.4) {\cf{13}{15}\bfseries FACULTY OF COMPUTER SCIENCE AND ENGINEERING};
+  \node[anchor=center] at (297.65,233.9) {\includegraphics[width=5.6cm]{01_logobachkhoasang.png}};
+  \node at (297.65,331.5) {\cf{11.5}{13}\itshape Course project report of};
+  \node at (297.65,356) {\cf{15}{17}\bfseries ADVANCED ALGORITHMS (CO5115)};
+  \node at (297.65,401) {\cf{11.5}{13}\itshape Topic 1:};
+  \node at (297.65,429.1) {\cf{19}{22}\bfseries INFORMED AND BATCH};
+  \node at (297.65,453.1) {\cf{19}{22}\bfseries SAMPLING-BASED MOTION PLANNING};
+  \node at (297.65,477.5) {\cf{13}{15}\bfseries PRM, RRT, RRT* and Informed RRT*: theory, implementation and experiments};
+  \node at (297.65,523.5) {\cf{12.5}{15}\bfseries Lecturer:\hspace{1em}Le Hong Trang};
+  % team table
+  \draw[line width=.72bp] (147.5,551.9) rectangle (448.1,617.9) (147.5,573.9) -- (448.1,573.9)
+    (147.5,595.9) -- (448.1,595.9) (323.1,551.9) -- (323.1,617.9);
+  \node at (235.3,566) {\cf{10.5}{12}\bfseries Member};
+  \node at (385.6,566) {\cf{10.5}{12}\bfseries Student's ID};
+  \node at (235.3,588) {\cf{10.5}{12}Nguyen Nhat Tan};
+  \node at (385.6,588) {\cf{10.5}{12}2470892};
+  \node at (235.3,610) {\cf{10.5}{12}Hoang Phi Hong};
+  \node at (385.6,610) {\cf{10.5}{12}2570753};
+  \node at (297.65,714) {\cf{13}{15}\bfseries HO CHI MINH CITY, DECEMBER 2026};
+\end{tikzpicture}
+\end{titlepage}
